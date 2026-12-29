@@ -17,6 +17,11 @@ foreach (['argon2id.php', 'jwt.php', 'smtp.php', 'whatsapp-otp.php'] as $moduleF
     }
 }
 
+$oauthHelperPath = $componentsRoot . DIRECTORY_SEPARATOR . 'helper' . DIRECTORY_SEPARATOR . 'social-oauth.php';
+if (is_file($oauthHelperPath)) {
+    require_once $oauthHelperPath;
+}
+
 /* ============================================================
  * 2. Environment-Driven Base URLs (No Hardcoded Domains)
  * ============================================================ */
