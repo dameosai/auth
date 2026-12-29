@@ -452,55 +452,12 @@ $site_name = $brand['site_name'];
 $favicon_path = $brand['favicon'];
 $logo_light = $brand['logo_light'];
 $logo_dark = $brand['logo_dark'] !== '' ? $brand['logo_dark'] : $logo_light;
+$auth_page_title       = 'Sign In - Dameosai';
+$auth_page_description = 'Dameosai - Sign In to Code Marketplace';
+$auth_favicon          = $favicon_path;
+$auth_load_recaptcha   = is_recaptcha_enabled('login');
+require __DIR__ . '/assets/php/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Dameosai - Sign In to Code Marketplace">
-    <link rel="icon" type="image/png" href="../<?php echo h($favicon_path); ?>" />
-    
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        darkMode: ['class', '[data-theme="dark"]'],
-        theme: {
-          extend: {
-            colors: {
-              brand: {
-                primary: '#0066cc', // Action Blue
-                brandsec: '#0071e3', // Focus Blue
-              }
-            },
-            fontFamily: {
-              sans: ['Inter', 'sans-serif'],
-              heading: ['SF Pro Display', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-            }
-          }
-        }
-      }
-    </script>
-    <link rel="stylesheet" href="../assets/css/style.css" />
-    <script src="https://code.iconify.design/iconify-icon/1.0.8/iconify-icon.min.js"></script>
-    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
-    <?php if (is_recaptcha_enabled('login')): ?>
-    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-    <?php endif; ?>
-    <title>Sign In - Dameosai</title>
-    <link href="https://fonts.cdnfonts.com/css/sreda" rel="stylesheet" />
-    <style>html,body{font-family:'Sreda','Roboto Slab','Inter',sans-serif;}</style>
-    <link rel="preload" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet"></noscript>
-    <script defer src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
-    <noscript><style>.site-loading-skeleton{display:none!important}[data-aos]{opacity:1!important;transform:none!important}</style></noscript>
-</head>
-<body class="bg-white font-sans min-h-screen flex flex-col">
-    <div class="site-loading-skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 
     <main data-aos="fade-up" class="min-h-screen w-full grid grid-cols-1 lg:grid-cols-12 p-3 sm:p-4 lg:p-5 gap-0 bg-white">
         <!-- Left Showcase Panel (Dark Logo from DB) -->
@@ -686,7 +643,4 @@ $logo_dark = $brand['logo_dark'] !== '' ? $brand['logo_dark'] : $logo_light;
         </section>
     </main>
 
-    <!-- Scripts -->
-    <script src="assets/js/auth.js?v=<?php echo (int)@filemtime(__DIR__ . '/assets/js/auth.js'); ?>"></script>
-</body>
-</html>
+<?php require __DIR__ . '/assets/php/footer.php'; ?>

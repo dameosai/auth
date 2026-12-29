@@ -49,25 +49,15 @@ $page = [
 ][$state];
 $is_success = $page['tone'] === 'success';
 $favicon_path = (string)get_setting('favicon_path', '');
+$auth_page_title       = $page['title'] . ' - Dameosai';
+$auth_page_description = 'Dameosai Account Verification';
+$auth_robots           = 'noindex, nofollow';
+$auth_favicon          = $favicon_path;
+$auth_body_class       = 'min-h-screen bg-[#f5f7fb] text-[#0a0a0a] flex items-center justify-center p-5';
+$auth_show_skeleton    = false;
+$auth_extra_head       = '<style>html,body{font-family:\'Sreda\',Arial,sans-serif}.activation-card{width:min(100%,540px);border:1px solid #e2e8f0;border-radius:24px;background:#fff;box-shadow:0 24px 70px rgba(15,35,75,.12)}.activation-mark{background:' . ($is_success ? '#eaf2ff' : '#fff1f2') . ';color:' . ($is_success ? '#0066ff' : '#be123c') . '}</style>';
+require __DIR__ . '/assets/php/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="robots" content="noindex, nofollow">
-    <title><?php echo h($page['title']); ?> - Dameosai</title>
-    <?php if ($favicon_path !== ''): ?><link rel="icon" href="../<?php echo h(ltrim($favicon_path, '/')); ?>"><?php endif; ?>
-    <link href="https://fonts.cdnfonts.com/css/sreda" rel="stylesheet">
-    <link rel="stylesheet" href="../assets/css/style.css">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        html,body{font-family:'Sreda',Arial,sans-serif}
-        .activation-card{width:min(100%,540px);border:1px solid #e2e8f0;border-radius:24px;background:#fff;box-shadow:0 24px 70px rgba(15,35,75,.12)}
-        .activation-mark{background:<?php echo $is_success ? '#eaf2ff' : '#fff1f2'; ?>;color:<?php echo $is_success ? '#0066ff' : '#be123c'; ?>}
-    </style>
-</head>
-<body class="min-h-screen bg-[#f5f7fb] text-[#0a0a0a] flex items-center justify-center p-5">
     <main class="activation-card p-7 sm:p-10 text-center">
         <a href="../" class="inline-flex items-center justify-center mb-8" aria-label="Dameosai home"><?php echo auth_email_logo_html(); ?></a>
         <div class="activation-mark mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full text-2xl font-bold" aria-hidden="true"><?php echo h($page['icon']); ?></div>
@@ -84,5 +74,4 @@ $favicon_path = (string)get_setting('favicon_path', '');
         </div>
         <p class="mt-8 text-xs text-slate-400">© <?php echo date('Y'); ?> Dameosai</p>
     </main>
-</body>
-</html>
+<?php $auth_load_js = false; require __DIR__ . '/assets/php/footer.php'; ?>
