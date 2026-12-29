@@ -11,7 +11,7 @@ if (empty($provider) || !in_array($provider, ['google', 'github', 'facebook'])) 
     log_auth_event('Social Sign-in Rejected', ['Provider' => $provider ?: 'missing', 'Reason' => 'Unsupported provider', 'Flow' => $action]);
     $_SESSION['toast_message'] = "Invalid authentication provider specified.";
     $_SESSION['toast_type'] = "error";
-    header("Location: " . ($action === 'signup' ? 'signup' : 'login'));
+    header("Location: " . auth_base_url($action === 'signup' ? 'signup' : 'login'));
     exit;
 }
 
@@ -21,7 +21,7 @@ if (!$sp || empty($sp['client_id']) || empty($sp['client_secret'])) {
     log_auth_event('Social Sign-in Unavailable', ['Provider' => $provider, 'Reason' => 'Provider credentials are not configured', 'Flow' => $action]);
     $_SESSION['toast_message'] = ucfirst($provider) . " sign-in isn’t available right now. Please contact the administrator.";
     $_SESSION['toast_type'] = "error";
-    header("Location: " . ($action === 'signup' ? 'signup' : 'login'));
+    header("Location: " . auth_base_url($action === 'signup' ? 'signup' : 'login'));
     exit;
 }
 
@@ -29,7 +29,7 @@ if ($action === 'signup' && empty($sp['enabled_signup'])) {
     log_auth_event('Social Sign-up Blocked', ['Provider' => $provider, 'Reason' => 'Provider sign-up is disabled']);
     $_SESSION['toast_message'] = "Sign-up with " . ucfirst($provider) . " is currently unavailable. Please use another sign-up method.";
     $_SESSION['toast_type'] = "error";
-    header("Location: signup");
+    header("Location: " . auth_base_url('signup'));
     exit;
 }
 
@@ -37,7 +37,7 @@ if ($action === 'login' && empty($sp['enabled_login'])) {
     log_auth_event('Social Sign-in Blocked', ['Provider' => $provider, 'Reason' => 'Provider login is disabled']);
     $_SESSION['toast_message'] = "Sign-in with " . ucfirst($provider) . " is currently unavailable. Please use another sign-in method.";
     $_SESSION['toast_type'] = "error";
-    header("Location: login");
+    header("Location: " . auth_base_url('login'));
     exit;
 }
 
@@ -48,8 +48,7 @@ $_SESSION['oauth_provider'] = $provider;
 $_SESSION['oauth_action'] = $action;
 
 // Compute redirect URI
-$site_root = $_ENV['SITE_URL'] ?? 'https://dameosai.com/';
-$redirect_uri = !empty($sp['redirect_url']) ? $sp['redirect_url'] : rtrim($site_root, '/') . '/auth/social-callback?provider=' . $provider;
+$redirect_uri = !empty($sp['redirect_url']) ? $sp['redirect_url'] : auth_base_url('social-callback?provider=' . urlencode($provider));
 
 $auth_url = '';
 
@@ -94,5 +93,5 @@ if (!empty($auth_url)) {
 $_SESSION['toast_message'] = "Unable to construct OAuth authorization endpoint.";
 log_auth_event('Social Sign-in Failed', ['Provider' => $provider, 'Flow' => $action, 'Reason' => 'Authorization URL could not be constructed']);
 $_SESSION['toast_type'] = "error";
-header("Location: " . ($action === 'signup' ? 'signup' : 'login'));
+header("Location: " . auth_base_url($action === 'signup' ? 'signup' : 'login'));
 exit;

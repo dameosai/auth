@@ -14,7 +14,7 @@ if (!empty($error)) {
     log_auth_event('Social Sign-in Cancelled', ['Provider' => $provider, 'Reason' => 'Provider denied or user cancelled']);
     $_SESSION['toast_message'] = "Social sign-in was cancelled or denied.";
     $_SESSION['toast_type'] = "info";
-    header("Location: login");
+    header("Location: " . auth_base_url('login'));
     exit;
 }
 
@@ -25,7 +25,7 @@ if (empty($state) || empty($session_state) || !hash_equals($session_state, $stat
     log_auth_event('Social Sign-in Failed', ['Provider' => $provider, 'Stage' => 'state validation', 'Reason' => 'OAuth state or provider mismatch']);
     $_SESSION['toast_message'] = "We couldn’t verify your sign-in request. Please try again.";
     $_SESSION['toast_type'] = "error";
-    header("Location: login");
+    header("Location: " . auth_base_url('login'));
     exit;
 }
 unset($_SESSION['oauth_state']);
@@ -34,7 +34,7 @@ if (empty($code) || empty($provider) || !in_array($provider, ['google', 'github'
     log_auth_event('Social Sign-in Failed', ['Provider' => $provider, 'Stage' => 'callback validation', 'Reason' => 'Provider response is incomplete or unsupported']);
     $_SESSION['toast_message'] = "The sign-in response was incomplete. Please try again.";
     $_SESSION['toast_type'] = "error";
-    header("Location: login");
+    header("Location: " . auth_base_url('login'));
     exit;
 }
 
@@ -43,12 +43,11 @@ if (!$sp || empty($sp['client_id']) || empty($sp['client_secret'])) {
     log_auth_event('Social Sign-in Unavailable', ['Provider' => $provider, 'Reason' => 'Provider credentials are not configured']);
     $_SESSION['toast_message'] = ucfirst($provider) . " sign-in isn’t configured correctly. Please contact the administrator.";
     $_SESSION['toast_type'] = "error";
-    header("Location: login");
+    header("Location: " . auth_base_url('login'));
     exit;
 }
 
-$site_root = $_ENV['SITE_URL'] ?? 'https://dameosai.com/';
-$redirect_uri = !empty($sp['redirect_url']) ? $sp['redirect_url'] : rtrim($site_root, '/') . '/auth/social-callback?provider=' . $provider;
+$redirect_uri = !empty($sp['redirect_url']) ? $sp['redirect_url'] : auth_base_url('social-callback?provider=' . urlencode($provider));
 $oauth_action = $_SESSION['oauth_action'] ?? 'login';
 if (!in_array($oauth_action, ['login', 'signup'], true)) {
     $oauth_action = 'login';
@@ -126,7 +125,7 @@ if ($provider === 'google') {
         log_auth_event('Social Sign-in Failed', ['Provider' => $provider, 'Stage' => 'token exchange', 'Reason' => 'Provider response contained no access token']);
         $_SESSION['toast_message'] = "Google sign-in couldn’t be completed. Please try again.";
         $_SESSION['toast_type'] = "error";
-        header("Location: login");
+        header("Location: " . auth_base_url('login'));
         exit;
     }
 
@@ -167,7 +166,7 @@ if ($provider === 'google') {
         log_auth_event('Social Sign-in Failed', ['Provider' => $provider, 'Stage' => 'token exchange', 'Reason' => 'Provider response contained no access token']);
         $_SESSION['toast_message'] = "GitHub sign-in couldn’t be completed. Please try again.";
         $_SESSION['toast_type'] = "error";
-        header("Location: login");
+        header("Location: " . auth_base_url('login'));
         exit;
     }
 
@@ -217,7 +216,7 @@ if ($provider === 'google') {
         log_auth_event('Social Sign-in Failed', ['Provider' => $provider, 'Stage' => 'token exchange', 'Reason' => 'Provider response contained no access token']);
         $_SESSION['toast_message'] = "Facebook sign-in couldn’t be completed. Please try again.";
         $_SESSION['toast_type'] = "error";
-        header("Location: login");
+        header("Location: " . auth_base_url('login'));
         exit;
     }
 
@@ -246,7 +245,7 @@ if (empty($provider_uid) || empty($user_email)) {
     ]);
     $_SESSION['toast_message'] = "We couldn’t retrieve a verified email from " . ucfirst($provider) . ". Please try another sign-in method.";
     $_SESSION['toast_type'] = "error";
-    header("Location: login");
+    header("Location: " . auth_base_url('login'));
     exit;
 }
 
@@ -278,7 +277,7 @@ $oauth_stage = 'account lookup';
                     ]);
                     $_SESSION['toast_message'] = "An account with this email already exists. Please sign in with your password or original provider.";
                     $_SESSION['toast_type'] = "error";
-                    header("Location: login");
+                    header("Location: " . auth_base_url('login'));
                     exit;
                 }
 
@@ -306,7 +305,7 @@ $oauth_stage = 'account lookup';
             ]);
             $_SESSION['toast_message'] = "Account not found. Registration with " . ucfirst($provider) . " is currently disabled. Please sign up with an email and password.";
             $_SESSION['toast_type'] = "error";
-            header("Location: login");
+            header("Location: " . auth_base_url('login'));
             exit;
         }
 
@@ -389,7 +388,7 @@ $oauth_stage = 'account lookup';
             'Method' => (string)$user['two_factor_method'],
             'Provider' => $provider,
         ]);
-        header('Location: login?mfa=1', true, 303);
+        header('Location: ' . auth_base_url('login?mfa=1'), true, 303);
         exit;
     }
 
@@ -420,6 +419,6 @@ $oauth_stage = 'account lookup';
         'Email' => $user_email,
     ], $e);
     $_SESSION['toast_type'] = "error";
-    header("Location: login");
+    header("Location: " . auth_base_url('login'));
     exit;
 }
