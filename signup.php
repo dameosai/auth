@@ -205,7 +205,7 @@ $auth_load_recaptcha   = is_recaptcha_enabled('signup');
 require __DIR__ . '/assets/php/header.php';
 ?>
 
-    <main data-aos="fade-up" class="min-h-screen w-full grid grid-cols-1 lg:grid-cols-12 p-3 sm:p-4 lg:p-5 gap-0 bg-white">
+    <main class="min-h-screen w-full grid grid-cols-1 lg:grid-cols-12 p-3 sm:p-4 lg:p-5 gap-0 bg-white">
         <!-- Left Showcase Panel (Dark Logo from DB) -->
         <aside class="hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col justify-center rounded-[24px] p-12 xl:p-16 text-white relative overflow-hidden"
                style="background: radial-gradient(circle at 82% 18%, #0066ff 0%, #073854 44%, #041f2e 100%);">

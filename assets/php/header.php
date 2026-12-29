@@ -35,10 +35,6 @@ $auth_esc = static fn(string $value): string => htmlspecialchars($value, ENT_QUO
     <?php if ($auth_load_recaptcha): ?>
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <?php endif; ?>
-    <link rel="preload" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-    <noscript><link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet" /></noscript>
-    <script defer src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
-    <noscript><style>[data-aos]{opacity:1!important;transform:none!important}</style></noscript>
     <?php echo $auth_extra_head; ?>
 </head>
 <body class="<?php echo $auth_esc($auth_body_class); ?>">

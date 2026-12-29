@@ -380,23 +380,6 @@ function initAuthOtpResendTimer() {
  * 7. Motion and Loading State
  * ============================================================ */
 
-/** Initializes optional page motion. */
-function initAuthMotion() {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (window.AOS && !reduced) {
-        window.AOS.init({ duration: 400, once: true, offset: 20, easing: 'ease-out-cubic' });
-    }
-    if (reduced) {
-        document.querySelectorAll('[data-aos]').forEach((el) => el.removeAttribute('data-aos'));
-    }
-
-    setTimeout(() => {
-        if (!window.AOS) {
-            document.querySelectorAll('[data-aos]').forEach((el) => el.removeAttribute('data-aos'));
-        }
-    }, 1200);
-}
-
 /* ============================================================
  * 8. Initialization
  * ============================================================ */
@@ -407,5 +390,4 @@ document.addEventListener("DOMContentLoaded", () => {
     initLoginRecaptcha();
     initAuthOtpInputs();
     initAuthOtpResendTimer();
-    initAuthMotion();
 });
