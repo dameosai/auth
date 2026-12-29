@@ -350,7 +350,8 @@ $oauth_stage = 'account lookup';
     // Honor the account's configured MFA for social sign-ins too.
     if (!empty($user['two_factor_method'])) {
         $oauth_stage = 'multi-factor challenge';
-        $redirect = ($user['role'] === 'admin') ? '../admin/dashboard' : '../index';
+        $adminBase = rtrim(trim((string) (dameos_env('ADMIN_SITE_URL', '') ?? '')), '/');
+        $redirect = ($user['role'] === 'admin') ? ($adminBase !== '' ? $adminBase . '/dashboard' : site_base_url('admin/dashboard')) : site_base_url();
         if ($user['two_factor_method'] === 'email') {
             $otp = (string)random_int(100000, 999999);
             $sender = trim((string)($_ENV['SMTP_USER_NO_REPLY'] ?? ''));
@@ -406,7 +407,8 @@ $oauth_stage = 'account lookup';
     ]);
 
     $is_admin = strtolower(trim((string)($user['role'] ?? ''))) === 'admin';
-    $redirect = $is_admin ? '../admin/dashboard' : '../index';
+    $adminBase = rtrim(trim((string) (dameos_env('ADMIN_SITE_URL', '') ?? '')), '/');
+    $redirect = $is_admin ? ($adminBase !== '' ? $adminBase . '/dashboard' : site_base_url('admin/dashboard')) : site_base_url();
     $session_ttl = $is_admin ? 1800 : 86400;
     login_user_session($user, $session_ttl, $redirect);
 
