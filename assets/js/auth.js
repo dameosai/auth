@@ -387,7 +387,7 @@ function initAuthOtpResendTimer() {
  * 7. Motion and Loading State
  * ============================================================ */
 
-/** Initializes optional page motion and removes the loading skeleton. */
+/** Initializes optional page motion. */
 function initAuthMotion() {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (window.AOS && !reduced) {
@@ -395,14 +395,6 @@ function initAuthMotion() {
     }
     if (reduced) {
         document.querySelectorAll('[data-aos]').forEach((el) => el.removeAttribute('data-aos'));
-    }
-
-    const skeleton = document.querySelector('.site-loading-skeleton');
-    if (skeleton) {
-        requestAnimationFrame(() => {
-            skeleton.classList.add('site-loading-skeleton-hidden');
-            setTimeout(() => skeleton.remove(), 180);
-        });
     }
 
     setTimeout(() => {

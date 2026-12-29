@@ -7,7 +7,6 @@ $auth_robots           = isset($auth_robots) ? (string) $auth_robots : '';
 $auth_favicon          = isset($auth_favicon) ? (string) $auth_favicon : '';
 $auth_load_recaptcha   = !empty($auth_load_recaptcha);
 $auth_body_class       = isset($auth_body_class) ? (string) $auth_body_class : 'bg-white font-sans min-h-screen flex flex-col';
-$auth_show_skeleton    = !isset($auth_show_skeleton) || (bool) $auth_show_skeleton;
 $auth_extra_head       = isset($auth_extra_head) ? (string) $auth_extra_head : '';
 
 $auth_esc = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
@@ -57,10 +56,7 @@ $auth_esc = static fn(string $value): string => htmlspecialchars($value, ENT_QUO
     <link rel="preload" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
     <noscript><link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet" /></noscript>
     <script defer src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
-    <noscript><style>.site-loading-skeleton{display:none!important}[data-aos]{opacity:1!important;transform:none!important}</style></noscript>
+    <noscript><style>[data-aos]{opacity:1!important;transform:none!important}</style></noscript>
     <?php echo $auth_extra_head; ?>
 </head>
 <body class="<?php echo $auth_esc($auth_body_class); ?>">
-    <?php if ($auth_show_skeleton): ?>
-    <div class="site-loading-skeleton" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-    <?php endif; ?>

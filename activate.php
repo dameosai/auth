@@ -54,7 +54,6 @@ $auth_page_description = 'Dameosai Account Verification';
 $auth_robots           = 'noindex, nofollow';
 $auth_favicon          = $favicon_path;
 $auth_body_class       = 'min-h-screen bg-[#f5f7fb] text-[#0a0a0a] flex items-center justify-center p-5';
-$auth_show_skeleton    = false;
 $auth_extra_head       = '<style>html,body{font-family:\'Sreda\',Arial,sans-serif}.activation-card{width:min(100%,540px);border:1px solid #e2e8f0;border-radius:24px;background:#fff;box-shadow:0 24px 70px rgba(15,35,75,.12)}.activation-mark{background:' . ($is_success ? '#eaf2ff' : '#fff1f2') . ';color:' . ($is_success ? '#0066ff' : '#be123c') . '}</style>';
 require __DIR__ . '/assets/php/header.php';
 ?>
