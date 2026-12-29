@@ -453,20 +453,6 @@ $logo_dark = $brand['logo_dark'] !== '' ? $brand['logo_dark'] : $logo_light;
         </section>
     </main>
 
-    <script>
-        // Set local storage theme
-        const theme = localStorage.getItem("dameosai_theme") || "light";
-        document.documentElement.setAttribute("data-theme", theme);
-        if (theme === "dark") {
-            document.documentElement.classList.add("dark");
-        } else {
-            document.documentElement.classList.remove("dark");
-        }
-    </script>
-    <script src="../assets/js/auth.js?v=<?php echo (int)@filemtime(dirname(__DIR__) . '/assets/js/auth.js'); ?>"></script>
-
-<script>
-(function(){function initAuthMotion(){var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(window.AOS&&!reduced)window.AOS.init({duration:400,once:true,offset:20,easing:'ease-out-cubic'});if(reduced)document.querySelectorAll('[data-aos]').forEach(function(el){el.removeAttribute('data-aos')});var skeleton=document.querySelector('.site-loading-skeleton');if(skeleton){requestAnimationFrame(function(){skeleton.classList.add('site-loading-skeleton-hidden');setTimeout(function(){skeleton.remove()},180)})}setTimeout(function(){if(!window.AOS)document.querySelectorAll('[data-aos]').forEach(function(el){el.removeAttribute('data-aos')})},1200)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initAuthMotion,{once:true});else initAuthMotion()})();
-</script>
+    <script src="assets/js/auth.js?v=<?php echo (int)@filemtime(__DIR__ . '/assets/js/auth.js'); ?>"></script>
 </body>
 </html>

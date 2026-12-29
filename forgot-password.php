@@ -517,68 +517,6 @@ $logo_dark = $brand['logo_dark'] !== '' ? $brand['logo_dark'] : $logo_light;
         </section>
     </main>
 
-    <script>
-        const theme = localStorage.getItem("dameosai_theme") || "light";
-        document.documentElement.setAttribute("data-theme", theme);
-        document.documentElement.classList.toggle("dark", theme === "dark");
-
-        // 6-box OTP input handler (same structure & UX as auth/login.php)
-        document.querySelectorAll('[data-otp-group]').forEach((group) => {
-            const fields = Array.from(group.querySelectorAll('[data-otp-digit]'));
-            const hidden = group.closest('form')?.querySelector('[data-otp-value]');
-            if (!hidden || fields.length !== 6) return;
-            const sync = () => { hidden.value = fields.map((f) => f.value).join(''); };
-            const fill = (start, value) => {
-                value.replace(/\D/g, '').slice(0, fields.length - start).split('').forEach((digit, offset) => {
-                    if (fields[start + offset]) fields[start + offset].value = digit;
-                });
-                sync();
-                (fields.find((f) => !f.value) || fields[fields.length - 1]).focus();
-            };
-            fields.forEach((field, index) => {
-                field.addEventListener('input', () => {
-                    const digits = field.value.replace(/\D/g, '');
-                    if (digits.length > 1) { fill(index, digits); return; }
-                    field.value = digits;
-                    sync();
-                    if (digits && fields[index + 1]) fields[index + 1].focus();
-                });
-                field.addEventListener('keydown', (e) => {
-                    if (e.key === 'Backspace' && !field.value && fields[index - 1]) {
-                        fields[index - 1].focus();
-                        fields[index - 1].value = '';
-                        sync();
-                    }
-                });
-                field.addEventListener('paste', (e) => {
-                    e.preventDefault();
-                    fill(0, (e.clipboardData || window.clipboardData).getData('text') || '');
-                });
-            });
-        });
-
-        // 60-second resend cooldown timer
-        const resendBtn = document.getElementById('resend-otp-btn');
-        if (resendBtn) {
-            let remaining = parseInt(resendBtn.getAttribute('data-cooldown') || '0', 10);
-            if (remaining > 0) {
-                const timer = setInterval(() => {
-                    remaining -= 1;
-                    if (remaining <= 0) {
-                        clearInterval(timer);
-                        resendBtn.disabled = false;
-                        resendBtn.textContent = 'Send OTP';
-                        resendBtn.className = 'px-4 py-2 rounded-full text-xs font-semibold border transition-colors border-[#0066cc] text-[#0066cc] bg-white hover:bg-[#eff6ff] cursor-pointer';
-                    } else {
-                        resendBtn.textContent = 'Send OTP (' + remaining + 's)';
-                    }
-                }, 1000);
-            }
-        }
-    </script>
-    <script src="../assets/js/auth.js"></script>
-    <script>
-    (function(){function initAuthMotion(){var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(window.AOS&&!reduced)window.AOS.init({duration:400,once:true,offset:20,easing:'ease-out-cubic'});if(reduced)document.querySelectorAll('[data-aos]').forEach(function(el){el.removeAttribute('data-aos')});var skeleton=document.querySelector('.site-loading-skeleton');if(skeleton){requestAnimationFrame(function(){skeleton.classList.add('site-loading-skeleton-hidden');setTimeout(function(){skeleton.remove()},180)})}setTimeout(function(){if(!window.AOS)document.querySelectorAll('[data-aos]').forEach(function(el){el.removeAttribute('data-aos')})},1200)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initAuthMotion,{once:true});else initAuthMotion()})();
-    </script>
+    <script src="assets/js/auth.js?v=<?php echo (int)@filemtime(__DIR__ . '/assets/js/auth.js'); ?>"></script>
 </body>
 </html>

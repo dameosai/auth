@@ -426,11 +426,116 @@ function initMultiStepLogin() {
     showStep(0);
 }
 
+/* ============================================================
+ * Auth Theme Sync, 6-Box OTP, Resend Timer & Motion
+ * ============================================================ */
+function initAuthTheme() {
+    const theme = localStorage.getItem("dameosai_theme") || "light";
+    document.documentElement.setAttribute("data-theme", theme);
+    document.documentElement.classList.toggle("dark", theme === "dark");
+}
+
+function initAuthOtpInputs() {
+    document.querySelectorAll('[data-otp-group]').forEach((group) => {
+        const fields = Array.from(group.querySelectorAll('[data-otp-digit]'));
+        const hidden = group.closest('form')?.querySelector('[data-otp-value]');
+        if (!hidden || fields.length !== 6) return;
+
+        const sync = () => { hidden.value = fields.map((f) => f.value).join(''); };
+        const fill = (start, value) => {
+            value.replace(/\D/g, '').slice(0, fields.length - start).split('').forEach((digit, offset) => {
+                if (fields[start + offset]) fields[start + offset].value = digit;
+            });
+            sync();
+            (fields.find((f) => !f.value) || fields[fields.length - 1]).focus();
+        };
+
+        fields.forEach((field, index) => {
+            field.addEventListener('input', () => {
+                const digits = field.value.replace(/\D/g, '');
+                field.value = '';
+                fill(index, digits);
+            });
+            field.addEventListener('keydown', (event) => {
+                if (event.key === 'Backspace' && !field.value && fields[index - 1]) {
+                    fields[index - 1].value = '';
+                    fields[index - 1].focus();
+                    sync();
+                } else if (event.key === 'ArrowLeft' && fields[index - 1]) {
+                    fields[index - 1].focus();
+                } else if (event.key === 'ArrowRight' && fields[index + 1]) {
+                    fields[index + 1].focus();
+                }
+            });
+            field.addEventListener('paste', (event) => {
+                const pasted = (event.clipboardData || window.clipboardData)?.getData('text') || '';
+                if (pasted) {
+                    event.preventDefault();
+                    fill(index, pasted);
+                }
+            });
+        });
+
+        group.closest('form')?.addEventListener('submit', sync);
+    });
+}
+
+function initAuthOtpResendTimer() {
+    const resendBtn = document.getElementById('resend-otp-btn');
+    if (!resendBtn) return;
+
+    let remaining = parseInt(resendBtn.getAttribute('data-cooldown') || '0', 10);
+    if (remaining <= 0) return;
+
+    const timer = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+            clearInterval(timer);
+            resendBtn.disabled = false;
+            resendBtn.textContent = 'Send OTP';
+            resendBtn.className = 'px-4 py-2 rounded-full text-xs font-semibold border transition-colors border-[#0066cc] text-[#0066cc] bg-white hover:bg-[#eff6ff] cursor-pointer';
+        } else {
+            resendBtn.textContent = 'Send OTP (' + remaining + 's)';
+        }
+    }, 1000);
+}
+
+function initAuthMotion() {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (window.AOS && !reduced) {
+        window.AOS.init({ duration: 400, once: true, offset: 20, easing: 'ease-out-cubic' });
+    }
+    if (reduced) {
+        document.querySelectorAll('[data-aos]').forEach((el) => el.removeAttribute('data-aos'));
+    }
+
+    const skeleton = document.querySelector('.site-loading-skeleton');
+    if (skeleton) {
+        requestAnimationFrame(() => {
+            skeleton.classList.add('site-loading-skeleton-hidden');
+            setTimeout(() => skeleton.remove(), 180);
+        });
+    }
+
+    setTimeout(() => {
+        if (!window.AOS) {
+            document.querySelectorAll('[data-aos]').forEach((el) => el.removeAttribute('data-aos'));
+        }
+    }, 1200);
+}
+
+// Apply saved theme immediately to minimize flash.
+initAuthTheme();
+
 document.addEventListener("DOMContentLoaded", () => {
+    initAuthTheme();
     initPasswordToggle();
     initMultiStepSignup();
     initForgotPasswordValidation();
     initMultiStepLogin();
+    initAuthOtpInputs();
+    initAuthOtpResendTimer();
+    initAuthMotion();
     if (typeof window.renderVisibleRecaptchas === 'function') {
         setTimeout(window.renderVisibleRecaptchas, 60);
     }

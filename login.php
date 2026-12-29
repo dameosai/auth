@@ -687,54 +687,6 @@ $logo_dark = $brand['logo_dark'] !== '' ? $brand['logo_dark'] : $logo_light;
     </main>
 
     <!-- Scripts -->
-    <script src="../assets/js/auth.js"></script>
-    <script>
-        document.querySelectorAll('[data-otp-group]').forEach((group) => {
-            const fields = Array.from(group.querySelectorAll('[data-otp-digit]'));
-            const hidden = group.closest('form')?.querySelector('[data-otp-value]');
-            if (!hidden || fields.length !== 6) return;
-            const sync = () => { hidden.value = fields.map((field) => field.value).join(''); };
-            const fill = (start, value) => {
-                value.replace(/\D/g, '').slice(0, fields.length).split('').forEach((digit, offset) => {
-                    if (fields[start + offset]) fields[start + offset].value = digit;
-                });
-                sync();
-                (fields.find((field) => !field.value) || fields[fields.length - 1]).focus();
-            };
-            fields.forEach((field, index) => {
-                field.addEventListener('input', () => {
-                    const value = field.value.replace(/\D/g, '');
-                    field.value = '';
-                    fill(index, value);
-                });
-                field.addEventListener('keydown', (event) => {
-                    if (event.key === 'Backspace' && !field.value && fields[index - 1]) {
-                        fields[index - 1].value = '';
-                        fields[index - 1].focus();
-                        sync();
-                    } else if (event.key === 'ArrowLeft' && fields[index - 1]) fields[index - 1].focus();
-                    else if (event.key === 'ArrowRight' && fields[index + 1]) fields[index + 1].focus();
-                });
-                field.addEventListener('paste', (event) => {
-                    const pasted = event.clipboardData?.getData('text') || '';
-                    if (pasted) { event.preventDefault(); fill(index, pasted); }
-                });
-            });
-            group.closest('form')?.addEventListener('submit', sync);
-        });
-
-        // Set local storage theme on body load
-        const theme = localStorage.getItem("dameosai_theme") || "light";
-        document.documentElement.setAttribute("data-theme", theme);
-        if (theme === "dark") {
-            document.documentElement.classList.add("dark");
-        } else {
-            document.documentElement.classList.remove("dark");
-        }
-    </script>
-
-<script>
-(function(){function initAuthMotion(){var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(window.AOS&&!reduced)window.AOS.init({duration:400,once:true,offset:20,easing:'ease-out-cubic'});if(reduced)document.querySelectorAll('[data-aos]').forEach(function(el){el.removeAttribute('data-aos')});var skeleton=document.querySelector('.site-loading-skeleton');if(skeleton){requestAnimationFrame(function(){skeleton.classList.add('site-loading-skeleton-hidden');setTimeout(function(){skeleton.remove()},180)})}setTimeout(function(){if(!window.AOS)document.querySelectorAll('[data-aos]').forEach(function(el){el.removeAttribute('data-aos')})},1200)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initAuthMotion,{once:true});else initAuthMotion()})();
-</script>
+    <script src="assets/js/auth.js?v=<?php echo (int)@filemtime(__DIR__ . '/assets/js/auth.js'); ?>"></script>
 </body>
 </html>
