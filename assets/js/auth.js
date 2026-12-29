@@ -3,7 +3,7 @@
    -------------------------------------------------- */
 
 // Dynamic reCAPTCHA Renderer (Handles multi-step wizards & delayed display)
-window.renderStepRecaptcha = function(containerId) {
+window.renderStepRecaptcha = function (containerId) {
     const el = document.getElementById(containerId);
     if (!el || el.dataset.rendered === "true") return;
 
@@ -24,7 +24,7 @@ window.renderStepRecaptcha = function(containerId) {
 
     if (!tryRender()) {
         let count = 0;
-        const timer = setInterval(function() {
+        const timer = setInterval(function () {
             count++;
             if (tryRender() || count > 30) {
                 clearInterval(timer);
@@ -33,33 +33,39 @@ window.renderStepRecaptcha = function(containerId) {
     }
 };
 
-// Password Visiblity Toggler
+// Apply saved theme immediately
+function initAuthTheme() {
+    const theme = localStorage.getItem("dameosai_theme") || "light";
+    document.documentElement.setAttribute("data-theme", theme);
+    document.documentElement.classList.toggle("dark", theme === "dark");
+}
+
+// Password Visibility Toggler
 function initPasswordToggle() {
-    const toggles = document.querySelectorAll('.password-toggle');
-    toggles.forEach(toggle => {
+    document.querySelectorAll('.password-toggle').forEach((toggle) => {
         toggle.addEventListener('click', () => {
             const input = toggle.parentElement.querySelector('input');
             const icon = toggle.querySelector('iconify-icon');
-            if (input && icon) {
-                if (input.type === 'password') {
-                    input.type = 'text';
-                    icon.setAttribute('icon', 'mdi:eye-off-outline');
-                } else {
-                    input.type = 'password';
-                    icon.setAttribute('icon', 'mdi:eye-outline');
-                }
+            if (!input || !icon) return;
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.setAttribute('icon', 'mdi:eye-off-outline');
+            } else {
+                input.type = 'password';
+                icon.setAttribute('icon', 'mdi:eye-outline');
             }
         });
     });
 }
 
-// Client-side validation helper
+// Client-side email validation helper
 function validateEmail(email) {
     const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return re.test(String(email).toLowerCase());
 }
 
-// Premium transition helper to smoothly animate step updates
+// Smooth transition helper for signup steps
 function transitionSteps(oldStepEl, newStepEl, callback) {
     if (oldStepEl === newStepEl) {
         if (callback) callback();
@@ -67,11 +73,10 @@ function transitionSteps(oldStepEl, newStepEl, callback) {
     }
 
     if (oldStepEl) {
-        // Fade out & slide out old step
         oldStepEl.style.transition = 'opacity 0.15s ease-out, transform 0.15s ease-out';
         oldStepEl.style.opacity = '0';
         oldStepEl.style.transform = 'translateY(-6px)';
-        
+
         setTimeout(() => {
             oldStepEl.classList.add('hidden');
             showNewStep();
@@ -86,16 +91,10 @@ function transitionSteps(oldStepEl, newStepEl, callback) {
             newStepEl.style.transition = 'none';
             newStepEl.style.opacity = '0';
             newStepEl.style.transform = 'translateY(6px)';
-            
-            // Force browser reflow to apply 'none' transition state
             newStepEl.offsetHeight;
-            
             newStepEl.style.transition = 'opacity 0.2s ease-in, transform 0.2s ease-in';
             newStepEl.style.opacity = '1';
             newStepEl.style.transform = 'translateY(0)';
-            if (typeof window.renderVisibleRecaptchas === 'function') {
-                setTimeout(window.renderVisibleRecaptchas, 50);
-            }
         }
         if (callback) callback();
     }
@@ -111,15 +110,10 @@ function initMultiStepSignup() {
 
     let currentStep = 1;
 
-    // Define transition function locally
     function goToStep(step) {
-        if (step > currentStep) {
-            // validate current step before proceeding forward
-            if (!validateStep(currentStep)) return;
-        }
-        
-        clearAlert();
+        if (step > currentStep && !validateStep(currentStep)) return;
 
+        clearAlert();
         const oldStepEl = steps[currentStep - 1];
         const newStepEl = steps[step - 1];
 
@@ -132,9 +126,8 @@ function initMultiStepSignup() {
         });
     }
 
-    // Expose to window context for inline onclick handlers
+    // Exposed for inline onclick handlers in signup.php
     window.goToStep = goToStep;
-
 
     function showAlert(msg) {
         let alertBox = document.getElementById("signup-step-alert");
@@ -185,7 +178,7 @@ function initMultiStepSignup() {
             const email = document.getElementById("signup-email");
             const isCompany = document.getElementById("is_company");
             const companyName = document.getElementById("signup-company");
-            
+
             username.classList.remove('error');
             email.classList.remove('error');
             companyName.classList.remove('error');
@@ -196,7 +189,7 @@ function initMultiStepSignup() {
                 showAlert("Username must be 3-30 characters and use letters, numbers, dots, underscores, or hyphens.");
                 return false;
             }
-            
+
             if (!validateEmail(email.value.trim())) {
                 email.classList.add('error');
                 showAlert("Please enter a valid email address.");
@@ -220,10 +213,9 @@ function initMultiStepSignup() {
         }
     }
 
-    // Toggle company name visibility
     const isCompanyCheckbox = document.getElementById("is_company");
     if (isCompanyCheckbox) {
-        isCompanyCheckbox.addEventListener("change", function(e) {
+        isCompanyCheckbox.addEventListener("change", (e) => {
             const container = document.getElementById("company-name-container");
             const input = document.getElementById("signup-company");
             if (e.target.checked) {
@@ -236,9 +228,7 @@ function initMultiStepSignup() {
         });
     }
 
-    // Bind form submit checks
     signupForm.addEventListener('submit', (e) => {
-        // Validate password and confirm password in step 3
         const pass = document.getElementById('signup-password');
         const confirm = document.getElementById('signup-confirm');
         pass.classList.remove('error');
@@ -259,7 +249,6 @@ function initMultiStepSignup() {
             return;
         }
 
-        // Check reCAPTCHA if present
         const recaptchaEl = signupForm.querySelector('#signup-recaptcha-box, .g-recaptcha');
         if (recaptchaEl && typeof grecaptcha !== 'undefined' && typeof grecaptcha.getResponse === 'function') {
             const resp = grecaptcha.getResponse();
@@ -268,19 +257,15 @@ function initMultiStepSignup() {
             if (!isLocal && !resp) {
                 e.preventDefault();
                 showAlert("Please complete the 'I'm not a robot' reCAPTCHA verification.");
-                return;
             }
         }
     });
 
-    // Enter key transition handler for text inputs
-    signupForm.querySelectorAll('input[type="text"], input[type="email"], input[type="password"]').forEach(input => {
+    signupForm.querySelectorAll('input[type="text"], input[type="email"], input[type="password"]').forEach((input) => {
         input.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                if (currentStep < 3) {
-                    e.preventDefault();
-                    goToStep(currentStep + 1);
-                }
+            if (e.key === 'Enter' && currentStep < 3) {
+                e.preventDefault();
+                goToStep(currentStep + 1);
             }
         });
     });
@@ -288,153 +273,14 @@ function initMultiStepSignup() {
     goToStep(1);
 }
 
-
-// Forgot Password validation
-function initForgotPasswordValidation() {
-    const form = document.getElementById('forgot-form');
-    if (!form) return;
-
-    form.addEventListener('submit', (e) => {
-        const emailInput = document.getElementById('forgot-email');
-        emailInput.classList.remove('error');
-
-        if (!validateEmail(emailInput.value.trim())) {
-            e.preventDefault();
-            emailInput.classList.add('error');
-            if (window.showToast) {
-                window.showToast("Please enter a valid email address.", "error");
-            }
-            return;
-        }
-
-        // Check reCAPTCHA if present
-        const recaptchaEl = form.querySelector('.g-recaptcha');
-        if (recaptchaEl && typeof grecaptcha !== 'undefined' && typeof grecaptcha.getResponse === 'function') {
-            const resp = grecaptcha.getResponse();
-            const host = window.location.hostname;
-            const isLocal = host === 'localhost' || host === '127.0.0.1' || host.endsWith('.local') || host.endsWith('.test');
-            if (!isLocal && !resp) {
-                e.preventDefault();
-                if (window.showToast) {
-                    window.showToast("Please complete the 'I'm not a robot' reCAPTCHA verification.", "error");
-                }
-            }
-        }
-    });
+// Login reCAPTCHA bootstrap
+function initLoginRecaptcha() {
+    if (document.getElementById('login-form') && typeof window.renderStepRecaptcha === 'function') {
+        window.renderStepRecaptcha('login-recaptcha-box');
+    }
 }
 
-// Multi-step Login form handler
-function initMultiStepLogin() {
-    const steps = Array.from(document.querySelectorAll('.login-step'));
-    const prevBtn = document.getElementById('prevBtn');
-    const nextBtn = document.getElementById('nextBtn');
-    const submitBtn = document.getElementById('submitBtn');
-    const usernameInput = document.getElementById('login-email');
-    const passwordInput = document.getElementById('login-password');
-    const loginForm = document.getElementById('login-form');
-
-    if (!loginForm) return;
-
-    if (steps.length === 0) {
-        if (typeof window.renderStepRecaptcha === 'function') {
-            window.renderStepRecaptcha('login-recaptcha-box');
-        }
-        return;
-    }
-
-    let currentStep = 0;
-
-    function showStep(stepIndex) {
-        const oldStepEl = steps[currentStep];
-        const newStepEl = steps[stepIndex];
-
-        transitionSteps(oldStepEl, newStepEl, () => {
-            currentStep = stepIndex;
-            if (prevBtn) prevBtn.classList.toggle('hidden', stepIndex === 0);
-            if (nextBtn) nextBtn.classList.toggle('hidden', stepIndex !== 0);
-            if (submitBtn) submitBtn.classList.toggle('hidden', stepIndex !== 1);
-            if (stepIndex === 1 && typeof window.renderStepRecaptcha === 'function') {
-                window.renderStepRecaptcha('login-recaptcha-box');
-            }
-        });
-    }
-
-    if (nextBtn) {
-        nextBtn.addEventListener('click', () => {
-            if (!usernameInput.value.trim()) {
-                usernameInput.classList.add('error');
-                usernameInput.focus();
-                if (window.showToast) window.showToast("Email or username is required.", "error");
-                return;
-            }
-
-            usernameInput.classList.remove('error');
-            showStep(1);
-            if (passwordInput) passwordInput.focus();
-        });
-    }
-
-    if (prevBtn) {
-        prevBtn.addEventListener('click', () => {
-            showStep(0);
-            if (usernameInput) usernameInput.focus();
-        });
-    }
-
-    // Input error listener
-    if (usernameInput) {
-        usernameInput.addEventListener('input', () => {
-            if (usernameInput.value.trim()) {
-                usernameInput.classList.remove('error');
-            }
-        });
-
-        usernameInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                if (nextBtn) nextBtn.click();
-            }
-        });
-    }
-
-    // Form submit check
-    loginForm.addEventListener('submit', (e) => {
-        if (currentStep === 0) {
-            e.preventDefault();
-            nextBtn.click();
-        } else if (!passwordInput.value) {
-            e.preventDefault();
-            passwordInput.classList.add('error');
-            if (window.showToast) window.showToast("Password is required.", "error");
-        } else {
-            // Check reCAPTCHA if present
-            const recaptchaEl = loginForm.querySelector('#login-recaptcha-box, .g-recaptcha');
-            if (recaptchaEl && typeof grecaptcha !== 'undefined' && typeof grecaptcha.getResponse === 'function') {
-                const resp = grecaptcha.getResponse();
-                const host = window.location.hostname;
-                const isLocal = host === 'localhost' || host === '127.0.0.1' || host.endsWith('.local') || host.endsWith('.test');
-                if (!isLocal && !resp) {
-                    e.preventDefault();
-                    if (window.showToast) {
-                        window.showToast("Please complete the 'I'm not a robot' reCAPTCHA verification.", "error");
-                    }
-                }
-            }
-        }
-    });
-
-    showStep(0);
-}
-
-/* ============================================================
- * Auth Theme Sync, 6-Box OTP, Resend Timer & Motion
- * ============================================================ */
-function initAuthTheme() {
-    const theme = localStorage.getItem("dameosai_theme") || "light";
-    document.documentElement.setAttribute("data-theme", theme);
-    document.documentElement.classList.toggle("dark", theme === "dark");
-}
-
+// 6-box OTP input handler
 function initAuthOtpInputs() {
     document.querySelectorAll('[data-otp-group]').forEach((group) => {
         const fields = Array.from(group.querySelectorAll('[data-otp-digit]'));
@@ -480,6 +326,7 @@ function initAuthOtpInputs() {
     });
 }
 
+// 60-second OTP resend cooldown timer
 function initAuthOtpResendTimer() {
     const resendBtn = document.getElementById('resend-otp-btn');
     if (!resendBtn) return;
@@ -500,6 +347,7 @@ function initAuthOtpResendTimer() {
     }, 1000);
 }
 
+// AOS motion & loading skeleton fadeout
 function initAuthMotion() {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (window.AOS && !reduced) {
@@ -524,19 +372,13 @@ function initAuthMotion() {
     }, 1200);
 }
 
-// Apply saved theme immediately to minimize flash.
 initAuthTheme();
 
 document.addEventListener("DOMContentLoaded", () => {
-    initAuthTheme();
     initPasswordToggle();
     initMultiStepSignup();
-    initForgotPasswordValidation();
-    initMultiStepLogin();
+    initLoginRecaptcha();
     initAuthOtpInputs();
     initAuthOtpResendTimer();
     initAuthMotion();
-    if (typeof window.renderVisibleRecaptchas === 'function') {
-        setTimeout(window.renderVisibleRecaptchas, 60);
-    }
 });
