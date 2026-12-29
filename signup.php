@@ -104,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $account_created = true;
                         
                         // Send activation email
-                        $site_url = rtrim((string)($_ENV['SITE_URL'] ?? 'https://dameosai.com/'), '/') . '/';
+                        $site_url = site_base_url() . '/';
                         $activation_link = $site_url . "auth/activate?token=" . $activation_token;
                         
                         $subject = "Activate Your Dameosai Account";

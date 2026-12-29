@@ -53,7 +53,7 @@ if (isset($_GET['logout'])) {
 // Redirect if already logged in
 if ($current_user) {
     $user_role = strtolower(trim($current_user['role'] ?? 'user'));
-    $redirect_url = ($user_role === 'admin') ? '../admin/dashboard' : '../index';
+    $redirect_url = ($user_role === 'admin') ? admin_dashboard_url() : site_base_url();
     if (!empty($_GET['redirect'])) {
         $parsed = parse_url($_GET['redirect']);
         if (!isset($parsed['host']) && !isset($parsed['scheme'])) {
@@ -292,7 +292,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 $user_role = strtolower(trim($user['role'] ?? 'user'));
                                 $user_platform = strtolower(trim((string)($user['platform'] ?? ($user_role === 'admin' ? 'all' : 'dameosai'))));
                                 if ($user_role !== 'admin' && ($user_platform === 'lms' || in_array($user_role, ['teacher', 'student'], true))) {
-                                    $lms_url = rtrim((string)($_ENV['LMS_SITE_URL'] ?? 'https://lms.dameosai.com'), '/');
+                                    $lms_url = rtrim((string)(dameos_env('LMS_SITE_URL', '') ?? ''), '/');
                                     $error_message = 'This account is for DameosAI LMS only. Please sign in at ' . $lms_url . '.';
                                     log_auth_event('User Login Blocked', [
                                         'User ID' => (string)$user['id'],
@@ -301,7 +301,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         'Reason' => 'LMS-only account attempted DameosAI portal login',
                                     ]);
                                 } else {
-                                $redirect_url = ($user_role === 'admin') ? '../admin/dashboard' : '../index';
+                                $redirect_url = ($user_role === 'admin') ? admin_dashboard_url() : site_base_url();
                                 if (!empty($_GET['redirect'])) {
                                     $parsed = parse_url($_GET['redirect']);
                                     if (!isset($parsed['host']) && !isset($parsed['scheme'])) {
@@ -347,7 +347,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                             log_auth_event('MFA Email Delivery Failed', [
                                                 'User ID' => (string)$user['id'],
                                                 'Recipient' => (string)($user['two_factor_email'] ?? ''),
-                                                'Sender' => (string)($_ENV['SMTP_USER_NO_REPLY'] ?? 'no-reply@dameosai.com'),
+                                                'Sender' => dameos_smtp_sender('no_reply'),
                                                 'Stage' => 'SMTP send exception',
                                                 'Diagnostic' => $mfa_mail_debug,
                                             ], $mail_error);
