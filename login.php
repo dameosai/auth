@@ -2,9 +2,7 @@
 /**
  * Dameosai - Secure Login Portal
  */
-require_once dirname(__DIR__) . '/db/config.php';
-require_once dirname(__DIR__) . '/assets/helper/notice.php';
-require_once dirname(__DIR__) . '/assets/helper/auth_log.php';
+require_once __DIR__ . '/assets/php/bootstrap.php';
 
 // Handle Logout
 if (isset($_GET['logout'])) {

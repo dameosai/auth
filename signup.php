@@ -2,9 +2,7 @@
 /**
  * Dameosai - Secure Account Signup
  */
-require_once dirname(__DIR__) . '/db/config.php';
-require_once dirname(__DIR__) . '/assets/helper/notice.php';
-require_once dirname(__DIR__) . '/assets/helper/auth_log.php';
+require_once __DIR__ . '/assets/php/bootstrap.php';
 
 // Redirect if already logged in
 if ($current_user) {

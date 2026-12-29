@@ -6,9 +6,7 @@
  * Step 3: Verify 6-digit OTP (same 6-box input as login MFA, 60s resend timer)
  * Step 4: Enter New & Confirm Password
  */
-require_once dirname(__DIR__) . '/db/config.php';
-require_once dirname(__DIR__) . '/assets/helper/notice.php';
-require_once dirname(__DIR__) . '/assets/helper/auth_log.php';
+require_once __DIR__ . '/assets/php/bootstrap.php';
 
 header('Cache-Control: private, no-store, max-age=0');
 header('CDN-Cache-Control: no-store');

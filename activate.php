@@ -1,7 +1,6 @@
 <?php
 /** Dameosai - Account Activation */
-require_once dirname(__DIR__) . '/db/config.php';
-require_once dirname(__DIR__) . '/assets/helper/auth_log.php';
+require_once __DIR__ . '/assets/php/bootstrap.php';
 
 $token = trim((string)($_GET['token'] ?? ''));
 $state = 'invalid';

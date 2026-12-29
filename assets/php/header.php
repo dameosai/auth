@@ -25,11 +25,11 @@ $auth_esc = static fn(string $value): string => htmlspecialchars($value, ENT_QUO
     <?php endif; ?>
     <title><?php echo $auth_esc($auth_page_title); ?></title>
     <?php if ($auth_favicon !== ''): ?>
-    <link rel="icon" type="image/png" href="../<?php echo $auth_esc(ltrim($auth_favicon, '/')); ?>" />
+    <link rel="icon" type="image/png" href="<?php echo $auth_esc(function_exists('site_base_url') ? site_base_url($auth_favicon) : '../' . ltrim($auth_favicon, '/')); ?>" />
     <?php endif; ?>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
     <link href="https://fonts.cdnfonts.com/css/sreda" rel="stylesheet" />
-    <link rel="stylesheet" href="assets/css/auth.css?v=<?php echo $auth_css_ver; ?>" />
+    <link rel="stylesheet" href="<?php echo $auth_esc(function_exists('auth_base_url') ? auth_base_url('assets/css/auth.css?v=' . $auth_css_ver) : 'assets/css/auth.css?v=' . $auth_css_ver); ?>" />
     <script src="https://code.iconify.design/iconify-icon/1.0.8/iconify-icon.min.js"></script>
     <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
     <?php if ($auth_load_recaptcha): ?>

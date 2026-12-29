@@ -2,8 +2,7 @@
 /**
  * Dameosai - Social Media OAuth 2.0 Callback Handler
  */
-require_once dirname(__DIR__) . '/db/config.php';
-require_once dirname(__DIR__) . '/assets/helper/auth_log.php';
+require_once __DIR__ . '/assets/php/bootstrap.php';
 
 $provider = strtolower(trim($_GET['provider'] ?? ($_SESSION['oauth_provider'] ?? '')));
 $state = $_GET['state'] ?? '';
