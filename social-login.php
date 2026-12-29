@@ -2,7 +2,7 @@
 /**
  * Dameosai - Social Media OAuth 2.0 Login Dispatcher
  */
-require_once __DIR__ . '/assets/php/bootstrap.php';
+require_once __DIR__ . '/assets/php/helper.php';
 
 $provider = strtolower(trim($_GET['provider'] ?? ''));
 $action = strtolower(trim($_GET['action'] ?? 'login')); // 'login' or 'signup'

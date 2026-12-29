@@ -82,9 +82,9 @@ if (!function_exists('log_auth_event')) {
 
         $entry = [
             'ts'         => gmdate('Y-m-d\TH:i:s\Z'),
-            'level'      => 'info',
+            'level'      => strtolower((string) ($details['level'] ?? 'info')),
             'request_id' => dameos_request_id(),
-            'component'  => 'auth',
+            'component'  => 'auth_helper',
             'event'      => $event,
             'details'    => $details,
             'ip'         => $_SERVER['REMOTE_ADDR'] ?? 'unknown',
