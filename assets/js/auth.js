@@ -1,8 +1,14 @@
-/* --------------------------------------------------
-   Dameosai - Authentication Actions & Validations Script
-   -------------------------------------------------- */
+/* ============================================================
+ * 1. reCAPTCHA Initialization
+ * ============================================================ */
 
-// Dynamic reCAPTCHA Renderer (Handles multi-step wizards & delayed display)
+/**
+ * Renders a reCAPTCHA widget when the Google API becomes available.
+ * Delayed rendering is required for wizard steps that are not visible initially.
+ *
+ * @param {string} containerId
+ * @returns {void}
+ */
 window.renderStepRecaptcha = function (containerId) {
     const el = document.getElementById(containerId);
     if (!el || el.dataset.rendered === "true") return;
@@ -33,14 +39,18 @@ window.renderStepRecaptcha = function (containerId) {
     }
 };
 
-// Apply saved theme immediately
+/* ============================================================
+ * 2. Theme and Password Controls
+ * ============================================================ */
+
+/** Applies the saved theme before the DOM is fully initialized. */
 function initAuthTheme() {
     const theme = localStorage.getItem("dameosai_theme") || "light";
     document.documentElement.setAttribute("data-theme", theme);
     document.documentElement.classList.toggle("dark", theme === "dark");
 }
 
-// Password Visibility Toggler
+/** Initializes password visibility controls for all matching inputs. */
 function initPasswordToggle() {
     document.querySelectorAll('.password-toggle').forEach((toggle) => {
         toggle.addEventListener('click', () => {
@@ -59,13 +69,30 @@ function initPasswordToggle() {
     });
 }
 
-// Client-side email validation helper
+/* ============================================================
+ * 3. Shared Validation and Transition Helpers
+ * ============================================================ */
+
+/**
+ * Performs browser-side email format validation.
+ * Server-side validation remains mandatory.
+ *
+ * @param {string} email
+ * @returns {boolean}
+ */
 function validateEmail(email) {
     const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return re.test(String(email).toLowerCase());
 }
 
-// Smooth transition helper for signup steps
+/**
+ * Transitions between signup steps with a short fade and slide animation.
+ *
+ * @param {HTMLElement|null} oldStepEl
+ * @param {HTMLElement|null} newStepEl
+ * @param {Function|null} callback
+ * @returns {void}
+ */
 function transitionSteps(oldStepEl, newStepEl, callback) {
     if (oldStepEl === newStepEl) {
         if (callback) callback();
@@ -100,7 +127,11 @@ function transitionSteps(oldStepEl, newStepEl, callback) {
     }
 }
 
-// Multi-step Signup Form Wizard
+/* ============================================================
+ * 4. Multi-Step Signup Wizard
+ * ============================================================ */
+
+/** Initializes signup step navigation, validation, and submission checks. */
 function initMultiStepSignup() {
     const signupForm = document.getElementById('signup-form');
     if (!signupForm) return;
@@ -126,7 +157,7 @@ function initMultiStepSignup() {
         });
     }
 
-    // Exposed for inline onclick handlers in signup.php
+    /* Minor: Expose navigation for existing inline signup controls. */
     window.goToStep = goToStep;
 
     function showAlert(msg) {
@@ -270,14 +301,22 @@ function initMultiStepSignup() {
     goToStep(1);
 }
 
-// Login reCAPTCHA bootstrap
+/* ============================================================
+ * 5. Login reCAPTCHA
+ * ============================================================ */
+
+/** Initializes the login reCAPTCHA after the login form is detected. */
 function initLoginRecaptcha() {
     if (document.getElementById('login-form') && typeof window.renderStepRecaptcha === 'function') {
         window.renderStepRecaptcha('login-recaptcha-box');
     }
 }
 
-// 6-box OTP input handler
+/* ============================================================
+ * 6. OTP Input and Resend Controls
+ * ============================================================ */
+
+/** Synchronizes six OTP digit fields with the hidden form value. */
 function initAuthOtpInputs() {
     document.querySelectorAll('[data-otp-group]').forEach((group) => {
         const fields = Array.from(group.querySelectorAll('[data-otp-digit]'));
@@ -323,7 +362,7 @@ function initAuthOtpInputs() {
     });
 }
 
-// 60-second OTP resend cooldown timer
+/** Applies the server-provided resend cooldown to the OTP action button. */
 function initAuthOtpResendTimer() {
     const resendBtn = document.getElementById('resend-otp-btn');
     if (!resendBtn) return;
@@ -344,7 +383,11 @@ function initAuthOtpResendTimer() {
     }, 1000);
 }
 
-// AOS motion & loading skeleton fadeout
+/* ============================================================
+ * 7. Motion and Loading State
+ * ============================================================ */
+
+/** Initializes optional page motion and removes the loading skeleton. */
 function initAuthMotion() {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (window.AOS && !reduced) {
@@ -368,6 +411,10 @@ function initAuthMotion() {
         }
     }, 1200);
 }
+
+/* ============================================================
+ * 8. Initialization
+ * ============================================================ */
 
 initAuthTheme();
 
