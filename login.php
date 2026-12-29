@@ -462,9 +462,9 @@ require __DIR__ . '/assets/php/header.php';
         <aside class="hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col justify-center rounded-[24px] p-12 xl:p-16 text-white relative overflow-hidden"
                style="background: radial-gradient(circle at 82% 18%, #0066ff 0%, #073854 44%, #041f2e 100%);">
             <div class="max-w-lg space-y-8 relative z-10">
-                <a href="../" class="inline-flex items-center gap-3 focus:outline-none">
+                <a href="<?php echo h(site_base_url()); ?>" class="inline-flex items-center gap-3 focus:outline-none">
                     <?php if ($logo_dark !== ''): ?>
-                        <img src="../<?php echo h($logo_dark); ?>" alt="<?php echo h($site_name); ?>" class="h-9 sm:h-10 w-auto object-contain">
+                        <img src="<?php echo h(site_base_url($logo_dark)); ?>" alt="<?php echo h($site_name); ?>" class="h-9 sm:h-10 w-auto object-contain">
                     <?php else: ?>
                         <span class="font-bold tracking-wider text-xl text-white"><?php echo h($site_name); ?></span>
                     <?php endif; ?>
@@ -511,9 +511,9 @@ require __DIR__ . '/assets/php/header.php';
         <section class="lg:col-span-6 xl:col-span-5 flex items-center justify-center px-4 sm:px-8 lg:px-10 py-10 sm:py-12">
             <div class="w-full max-w-sm">
                 <div class="flex justify-center mb-6 lg:hidden">
-                    <a href="../" class="inline-flex items-center">
+                    <a href="<?php echo h(site_base_url()); ?>" class="inline-flex items-center">
                         <?php if ($logo_light !== ''): ?>
-                            <img src="../<?php echo h($logo_light); ?>" alt="<?php echo h($site_name); ?>" class="h-9 w-auto object-contain">
+                            <img src="<?php echo h(site_base_url($logo_light)); ?>" alt="<?php echo h($site_name); ?>" class="h-9 w-auto object-contain">
                         <?php else: ?>
                             <span class="font-bold tracking-wider text-xl text-[#062a3e]"><?php echo h($site_name); ?></span>
                         <?php endif; ?>

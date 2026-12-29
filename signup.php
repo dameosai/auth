@@ -8,9 +8,9 @@ require_once __DIR__ . '/assets/php/helper.php';
 if ($current_user) {
     $user_role = strtolower(trim($current_user['role'] ?? 'user'));
     if ($user_role === 'admin') {
-        header("Location: ../admin/dashboard");
+        header("Location: " . admin_dashboard_url());
     } else {
-        header("Location: ../index");
+        header("Location: " . site_base_url());
     }
     exit;
 }
@@ -136,14 +136,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>';
                         
                         $debug = '';
-                        $activation_email_sent = send_smtp_email($email, $subject, $message_body, 'no-reply@dameosai.com', 'Dameosai Outbox', $debug);
+                        $activation_email_sent = send_smtp_email($email, $subject, $message_body, dameos_smtp_sender('no_reply'), 'Dameosai Outbox', $debug);
                         if (!$activation_email_sent) {
                             throw new RuntimeException($debug !== '' ? $debug : 'SMTP configuration is incomplete for account activation.');
                         }
                         log_auth_event('Account Activation Email Sent', [
                             'User ID' => (string)$user_id,
                             'Recipient' => $email,
-                            'Sender' => 'no-reply@dameosai.com',
+                            'Sender' => dameos_smtp_sender('no_reply'),
                         ]);
                         
                         // Store toast message and redirect
@@ -173,7 +173,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             'Stage' => $account_created ? 'activation email delivery' : 'registration processing',
                             'User ID' => (string)($user_id ?? ''),
                             'Recipient' => (string)($email ?? ''),
-                            'Sender' => 'no-reply@dameosai.com',
+                            'Sender' => dameos_smtp_sender('no_reply'),
                         ], $e);
                         $registration_failure_logged = true;
                         $error_message = "Your account was created, but we could not send the activation email. Please contact support to activate it.";
@@ -210,9 +210,9 @@ require __DIR__ . '/assets/php/header.php';
         <aside class="hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col justify-center rounded-[24px] p-12 xl:p-16 text-white relative overflow-hidden"
                style="background: radial-gradient(circle at 82% 18%, #0066ff 0%, #073854 44%, #041f2e 100%);">
             <div class="max-w-lg space-y-8 relative z-10">
-                <a href="../" class="inline-flex items-center gap-3 focus:outline-none">
+                <a href="<?php echo h(site_base_url()); ?>" class="inline-flex items-center gap-3 focus:outline-none">
                     <?php if ($logo_dark !== ''): ?>
-                        <img src="../<?php echo h($logo_dark); ?>" alt="<?php echo h($site_name); ?>" class="h-9 sm:h-10 w-auto object-contain">
+                        <img src="<?php echo h(site_base_url($logo_dark)); ?>" alt="<?php echo h($site_name); ?>" class="h-9 sm:h-10 w-auto object-contain">
                     <?php else: ?>
                         <span class="font-bold tracking-wider text-xl text-white"><?php echo h($site_name); ?></span>
                     <?php endif; ?>
@@ -259,9 +259,9 @@ require __DIR__ . '/assets/php/header.php';
         <section class="lg:col-span-6 xl:col-span-5 flex items-center justify-center px-4 sm:px-8 lg:px-10 py-10 sm:py-12">
             <div class="w-full max-w-sm">
                 <div class="flex justify-center mb-6 lg:hidden">
-                    <a href="../" class="inline-flex items-center">
+                    <a href="<?php echo h(site_base_url()); ?>" class="inline-flex items-center">
                         <?php if ($logo_light !== ''): ?>
-                            <img src="../<?php echo h($logo_light); ?>" alt="<?php echo h($site_name); ?>" class="h-9 w-auto object-contain">
+                            <img src="<?php echo h(site_base_url($logo_light)); ?>" alt="<?php echo h($site_name); ?>" class="h-9 w-auto object-contain">
                         <?php else: ?>
                             <span class="font-bold tracking-wider text-xl text-[#062a3e]"><?php echo h($site_name); ?></span>
                         <?php endif; ?>

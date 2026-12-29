@@ -54,6 +54,14 @@ if (!function_exists('site_base_url')) {
     }
 }
 
+if (!function_exists('admin_dashboard_url')) {
+    function admin_dashboard_url(): string
+    {
+        $adminBase = rtrim(trim((string) (dameos_env('ADMIN_SITE_URL', '') ?? '')), '/');
+        return $adminBase !== '' ? $adminBase . '/dashboard' : site_base_url('admin/dashboard');
+    }
+}
+
 /* ============================================================
  * 3. Production Security Headers
  * ============================================================ */

@@ -154,7 +154,7 @@ try {
                         <p style="color: #7a7a7a; font-size: 12px; line-height: 1.5; margin: 0;">If you did not request this code, you can safely ignore this email.</p>
                     </div>';
                     $debug = '';
-                    $sent = send_smtp_email((string)$reset['email'], $subject, $body, 'no-reply@dameosai.com', 'Dameosai Security', $debug);
+                    $sent = send_smtp_email((string)$reset['email'], $subject, $body, dameos_smtp_sender('no_reply'), 'Dameosai Security', $debug);
                 } catch (Throwable $mail_err) {
                     log_auth_event('Password Reset OTP Delivery Failed', ['User ID' => (string)$reset['user_id'], 'Channel' => 'email'], $mail_err);
                     $sent = false;
@@ -266,9 +266,9 @@ require __DIR__ . '/assets/php/header.php';
         <aside class="hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col justify-center rounded-[24px] p-12 xl:p-16 text-white relative overflow-hidden"
                style="background: radial-gradient(circle at 82% 18%, #0066ff 0%, #073854 44%, #041f2e 100%);">
             <div class="max-w-lg space-y-8 relative z-10">
-                <a href="../" class="inline-flex items-center gap-3 focus:outline-none">
+                <a href="<?php echo h(site_base_url()); ?>" class="inline-flex items-center gap-3 focus:outline-none">
                     <?php if ($logo_dark !== ''): ?>
-                        <img src="../<?php echo h($logo_dark); ?>" alt="<?php echo h($site_name); ?>" class="h-9 sm:h-10 w-auto object-contain">
+                        <img src="<?php echo h(site_base_url($logo_dark)); ?>" alt="<?php echo h($site_name); ?>" class="h-9 sm:h-10 w-auto object-contain">
                     <?php else: ?>
                         <span class="font-bold tracking-wider text-xl text-white"><?php echo h($site_name); ?></span>
                     <?php endif; ?>
@@ -315,9 +315,9 @@ require __DIR__ . '/assets/php/header.php';
         <section class="lg:col-span-6 xl:col-span-5 flex items-center justify-center px-4 sm:px-8 lg:px-10 py-10 sm:py-12">
             <div class="w-full max-w-sm">
                 <div class="flex justify-center mb-6 lg:hidden">
-                    <a href="../" class="inline-flex items-center">
+                    <a href="<?php echo h(site_base_url()); ?>" class="inline-flex items-center">
                         <?php if ($logo_light !== ''): ?>
-                            <img src="../<?php echo h($logo_light); ?>" alt="<?php echo h($site_name); ?>" class="h-9 w-auto object-contain">
+                            <img src="<?php echo h(site_base_url($logo_light)); ?>" alt="<?php echo h($site_name); ?>" class="h-9 w-auto object-contain">
                         <?php else: ?>
                             <span class="font-bold tracking-wider text-xl text-[#062a3e]"><?php echo h($site_name); ?></span>
                         <?php endif; ?>
