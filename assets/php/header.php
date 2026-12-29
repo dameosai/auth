@@ -9,6 +9,9 @@ $auth_load_recaptcha   = !empty($auth_load_recaptcha);
 $auth_body_class       = isset($auth_body_class) ? (string) $auth_body_class : 'bg-white font-sans min-h-screen flex flex-col';
 $auth_extra_head       = isset($auth_extra_head) ? (string) $auth_extra_head : '';
 
+$auth_css_file = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'css' . DIRECTORY_SEPARATOR . 'auth.css';
+$auth_css_ver  = is_file($auth_css_file) ? (int) @filemtime($auth_css_file) : 0;
+
 $auth_esc = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 ?>
 <!DOCTYPE html>
@@ -26,33 +29,12 @@ $auth_esc = static fn(string $value): string => htmlspecialchars($value, ENT_QUO
     <?php endif; ?>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
     <link href="https://fonts.cdnfonts.com/css/sreda" rel="stylesheet" />
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        darkMode: ['class', '[data-theme="dark"]'],
-        theme: {
-          extend: {
-            colors: {
-              brand: {
-                primary: '#0066cc',
-                brandsec: '#0071e3',
-              }
-            },
-            fontFamily: {
-              sans: ['Inter', 'sans-serif'],
-              heading: ['SF Pro Display', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-            }
-          }
-        }
-      };
-    </script>
-    <link rel="stylesheet" href="../assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/auth.css?v=<?php echo $auth_css_ver; ?>" />
     <script src="https://code.iconify.design/iconify-icon/1.0.8/iconify-icon.min.js"></script>
     <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
     <?php if ($auth_load_recaptcha): ?>
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <?php endif; ?>
-    <style>html,body{font-family:'Sreda','Roboto Slab','Inter',sans-serif;}</style>
     <link rel="preload" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
     <noscript><link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet" /></noscript>
     <script defer src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
