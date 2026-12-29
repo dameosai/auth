@@ -43,13 +43,6 @@ window.renderStepRecaptcha = function (containerId) {
  * 2. Theme and Password Controls
  * ============================================================ */
 
-/** Applies the saved theme before the DOM is fully initialized. */
-function initAuthTheme() {
-    const theme = localStorage.getItem("dameosai_theme") || "light";
-    document.documentElement.setAttribute("data-theme", theme);
-    document.documentElement.classList.toggle("dark", theme === "dark");
-}
-
 /** Initializes password visibility controls for all matching inputs. */
 function initPasswordToggle() {
     document.querySelectorAll('.password-toggle').forEach((toggle) => {
@@ -407,8 +400,6 @@ function initAuthMotion() {
 /* ============================================================
  * 8. Initialization
  * ============================================================ */
-
-initAuthTheme();
 
 document.addEventListener("DOMContentLoaded", () => {
     initPasswordToggle();
