@@ -251,10 +251,7 @@ function initMultiStepSignup() {
 
         const recaptchaEl = signupForm.querySelector('#signup-recaptcha-box, .g-recaptcha');
         if (recaptchaEl && typeof grecaptcha !== 'undefined' && typeof grecaptcha.getResponse === 'function') {
-            const resp = grecaptcha.getResponse();
-            const host = window.location.hostname;
-            const isLocal = host === 'localhost' || host === '127.0.0.1' || host.endsWith('.local') || host.endsWith('.test');
-            if (!isLocal && !resp) {
+            if (!grecaptcha.getResponse()) {
                 e.preventDefault();
                 showAlert("Please complete the 'I'm not a robot' reCAPTCHA verification.");
             }
