@@ -783,12 +783,18 @@ a {
  * 8. Activation Status Icon & Centered Card Layout
  * ============================================================ */
 .auth-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     text-align: center;
 }
 
 .auth-center .auth-brand-badge {
-    margin-left: auto;
-    margin-right: auto;
+    margin: 0 auto 20px;
+}
+
+.auth-center .auth-form {
+    width: 100%;
 }
 
 .auth-status-icon {
@@ -796,9 +802,10 @@ a {
     height: 60px;
     margin: 0 auto 18px;
     border-radius: 50%;
-    display: inline-flex;
+    display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
 }
 
 .auth-status-info {
