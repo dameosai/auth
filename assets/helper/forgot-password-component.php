@@ -98,3 +98,22 @@ if (!function_exists('auth_render_forgot_password_form')) {
         return (string) ob_get_clean();
     }
 }
+
+require_once __DIR__ . '/left-panel.php';
+
+if (!function_exists('auth_render_forgot_password_page')) {
+    /**
+     * @param array<string, mixed> $opts
+     */
+    function auth_render_forgot_password_page(array $opts = []): string
+    {
+        return auth_render_split_layout(
+            auth_render_forgot_password_form($opts),
+            array_merge([
+                'eyebrow'  => 'Account Recovery',
+                'heading'  => 'Reset your password.',
+                'subtitle' => 'Verify your identity with a one-time 6-digit code and regain access safely.',
+            ], (array) ($opts['left'] ?? []))
+        );
+    }
+}

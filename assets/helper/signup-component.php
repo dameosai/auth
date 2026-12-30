@@ -109,3 +109,22 @@ if (!function_exists('auth_render_signup_form')) {
         return (string) ob_get_clean();
     }
 }
+
+require_once __DIR__ . '/left-panel.php';
+
+if (!function_exists('auth_render_signup_page')) {
+    /**
+     * @param array<string, mixed> $opts
+     */
+    function auth_render_signup_page(array $opts = []): string
+    {
+        return auth_render_split_layout(
+            auth_render_signup_form($opts),
+            array_merge([
+                'eyebrow'  => 'Get Started',
+                'heading'  => 'Create your account.',
+                'subtitle' => 'One unified account for every Dameosai platform, secured with Argon2id and verification.',
+            ], (array) ($opts['left'] ?? []))
+        );
+    }
+}

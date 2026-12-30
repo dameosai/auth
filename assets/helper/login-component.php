@@ -85,3 +85,22 @@ if (!function_exists('auth_render_login_form')) {
         return (string) ob_get_clean();
     }
 }
+
+require_once __DIR__ . '/left-panel.php';
+
+if (!function_exists('auth_render_login_page')) {
+    /**
+     * @param array<string, mixed> $opts
+     */
+    function auth_render_login_page(array $opts = []): string
+    {
+        return auth_render_split_layout(
+            auth_render_login_form($opts),
+            array_merge([
+                'eyebrow'  => 'Welcome Back',
+                'heading'  => 'Sign in to continue.',
+                'subtitle' => 'Access your Dameosai, LMS, PMS, HRMS, and Support workspaces from one secure account.',
+            ], (array) ($opts['left'] ?? []))
+        );
+    }
+}

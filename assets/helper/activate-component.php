@@ -50,3 +50,22 @@ if (!function_exists('auth_render_activate_card')) {
         return (string) ob_get_clean();
     }
 }
+
+require_once __DIR__ . '/left-panel.php';
+
+if (!function_exists('auth_render_activate_page')) {
+    /**
+     * @param array<string, mixed> $opts
+     */
+    function auth_render_activate_page(array $opts = []): string
+    {
+        return auth_render_split_layout(
+            auth_render_activate_card($opts),
+            array_merge([
+                'eyebrow'  => 'Verification',
+                'heading'  => 'Account activation.',
+                'subtitle' => 'Confirming your email keeps your Dameosai account and workspaces protected.',
+            ], (array) ($opts['left'] ?? []))
+        );
+    }
+}
