@@ -112,9 +112,16 @@ if (!function_exists('log_auth_event')) {
 /* ============================================================
  * 5. Legacy App Helpers Compatibility Layer
  * ============================================================ */
-$legacyDbConfig = $authCentralRoot . DIRECTORY_SEPARATOR . 'DameosAI' . DIRECTORY_SEPARATOR . 'db' . DIRECTORY_SEPARATOR . 'config.php';
-if (is_file($legacyDbConfig)) {
-    require_once $legacyDbConfig;
+$legacyCandidates = [
+    $authCentralRoot . DIRECTORY_SEPARATOR . 'public_html' . DIRECTORY_SEPARATOR . 'db' . DIRECTORY_SEPARATOR . 'config.php',
+    $authCentralRoot . DIRECTORY_SEPARATOR . 'dameosai' . DIRECTORY_SEPARATOR . 'db' . DIRECTORY_SEPARATOR . 'config.php',
+    $authCentralRoot . DIRECTORY_SEPARATOR . 'DameosAI' . DIRECTORY_SEPARATOR . 'db' . DIRECTORY_SEPARATOR . 'config.php',
+];
+foreach ($legacyCandidates as $legacyDbConfig) {
+    if (is_file($legacyDbConfig)) {
+        require_once $legacyDbConfig;
+        break;
+    }
 }
 
 if (!isset($pdo)) {
