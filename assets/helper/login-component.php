@@ -19,6 +19,7 @@ if (!function_exists('auth_render_login_component')) {
         $title       = $opts['title'] ?? 'Welcome Back';
         $subtitle    = $opts['subtitle'] ?? 'Sign in to access your unified workspace';
         $submitLabel = $opts['submit_label'] ?? 'Sign In';
+        $logoUrl     = $opts['logo_url'] ?? 'assets/img/logo.png';
 
         ob_start();
         ?>
@@ -26,11 +27,7 @@ if (!function_exists('auth_render_login_component')) {
             <div class="auth-card">
                 <div class="auth-card-inner">
                     <a href="/" class="auth-brand-badge" aria-label="Dameosai home">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                            <path d="M5 4h7.2C16.8 4 20 7.1 20 12s-3.2 8-7.8 8H5V4Z" stroke="#0066FF" stroke-width="2.4" stroke-linejoin="round"/>
-                            <circle cx="11.5" cy="12" r="2.2" fill="#0066FF"/>
-                            <path d="M5 12h4.3" stroke="#0A0A0A" stroke-width="2" stroke-linecap="round"/>
-                        </svg>
+                        <img src="<?php echo $esc($logoUrl); ?>" alt="Dameosai" class="auth-logo-img" />
                     </a>
 
                     <header class="auth-card-head">
