@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/countries.php';
+require_once __DIR__ . '/social.php';
 
 /* ============================================================
  * Reusable Multi-Step Signup Component (Dameosai Design System)
@@ -238,6 +239,11 @@ if (!function_exists('auth_render_signup_component')) {
                                 <button type="submit" class="auth-btn-primary">Create Account</button>
                             </div>
                         </div>
+
+                        <?php
+                        $providers = (array) ($opts['social_providers'] ?? ['google']);
+                        echo auth_render_social_buttons($providers, ['action' => 'signup']);
+                        ?>
 
                         <p class="auth-switch-text">
                             Already have an account?
