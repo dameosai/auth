@@ -36,7 +36,8 @@ if (!function_exists('auth_render_login_component')) {
                         <p class="auth-subtitle"><?php echo $esc($subtitle); ?></p>
                     </header>
 
-                    <div id="login-error" class="auth-form-error" role="alert" hidden></div>
+                    <?php echo auth_render_flash_notice(); ?>
+                    <?php echo auth_render_js_notice('login-error'); ?>
 
                     <form id="login-form" class="auth-form" method="POST" action="<?php echo $esc($action); ?>" novalidate>
                         <div class="auth-field">

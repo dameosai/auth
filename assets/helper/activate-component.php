@@ -51,6 +51,8 @@ if (!function_exists('auth_render_activate_component')) {
                 <div class="auth-card-inner auth-center">
                     <?php echo auth_render_logo(['logo_url' => $logoUrl]); ?>
 
+                    <?php echo auth_render_flash_notice(); ?>
+
                     <div class="auth-status-icon auth-status-<?php echo $esc($view['badge']); ?>" aria-hidden="true">
                         <?php echo $view['icon']; ?>
                     </div>

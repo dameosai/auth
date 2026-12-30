@@ -546,16 +546,8 @@ a {
     background-color: var(--brand-600);
 }
 
-.auth-form-error {
-    margin-bottom: 14px;
-    padding: 11px 14px;
-    border-radius: 12px;
-    border: 1px solid #fecdd3;
-    background-color: #fff1f2;
-    color: #be123c;
-    font-family: 'Inter', sans-serif;
-    font-size: 0.82rem;
-    line-height: 1.45;
+.dameos-notice[hidden] {
+    display: none !important;
 }
 
 .auth-step {

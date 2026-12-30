@@ -18,6 +18,11 @@ if (is_file($countriesModule)) {
     require_once $countriesModule;
 }
 
+$errorMessageModule = $compRoot . DIRECTORY_SEPARATOR . 'components' . DIRECTORY_SEPARATOR . 'error-message.php';
+if (is_file($errorMessageModule)) {
+    require_once $errorMessageModule;
+}
+
 $socialOauthModule = $compRoot . DIRECTORY_SEPARATOR . 'helper' . DIRECTORY_SEPARATOR . 'social-oauth.php';
 if (is_file($socialOauthModule)) {
     require_once $socialOauthModule;
@@ -140,12 +145,99 @@ if (!function_exists('auth_country_languages')) {
 }
 
 /* ============================================================
- * 4. Output Escaping Helper
+ * 4. Output Escaping & Centralized Notices (error-message.php)
  * ============================================================ */
 if (!function_exists('h')) {
     function h(string $value): string
     {
         return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+    }
+}
+
+if (!function_exists('auth_message')) {
+    function auth_message(string $key, string $fallback = ''): string
+    {
+        return function_exists('dameos_error_message')
+            ? dameos_error_message($key, $fallback)
+            : $fallback;
+    }
+}
+
+if (!function_exists('auth_flash')) {
+    function auth_flash(string $type, string $message): void
+    {
+        if (function_exists('dameos_flash_set')) {
+            dameos_flash_set($type, $message);
+        }
+    }
+}
+
+if (!function_exists('auth_render_notice')) {
+    function auth_render_notice(string $type, string $message): string
+    {
+        return function_exists('dameos_render_notice')
+            ? dameos_render_notice($type, $message)
+            : '';
+    }
+}
+
+if (!function_exists('auth_render_flash_notice')) {
+    /**
+     * Renders any session flash notice (or catalog-mapped query error/success)
+     * strictly through components/components/error-message.php.
+     */
+    function auth_render_flash_notice(): string
+    {
+        if (function_exists('dameos_render_flash_notice')) {
+            $html = dameos_render_flash_notice();
+            if ($html !== '') {
+                return $html;
+            }
+        }
+
+        // Minor: Map known redirect query keys via centralized catalog only.
+        $errKey = strtolower(trim((string) ($_GET['error'] ?? '')));
+        if ($errKey !== '' && function_exists('dameos_message_catalog')) {
+            $catalog = dameos_message_catalog();
+            if (isset($catalog[$errKey])) {
+                return auth_render_notice('error', $catalog[$errKey]);
+            }
+        }
+
+        $okKey = strtolower(trim((string) ($_GET['oauth'] ?? '')));
+        if ($okKey === 'ok') {
+            return auth_render_notice('success', auth_message('oauth_ok'));
+        }
+
+        return '';
+    }
+}
+
+if (!function_exists('auth_render_js_notice')) {
+    /**
+     * Hidden client-side validation container using the exact shared
+     * dameos-notice styling from components/components/error-message.php.
+     */
+    function auth_render_js_notice(string $id, string $type = 'error'): string
+    {
+        $safeType = in_array(strtolower(trim($type)), ['error', 'success', 'warning', 'info'], true)
+            ? strtolower(trim($type))
+            : 'error';
+        $role = $safeType === 'error' ? 'alert' : 'status';
+        $styles = [
+            'error'   => 'border-color:#fecaca;background:#fef2f2;color:#991b1b;',
+            'success' => 'border-color:#bbf7d0;background:#f0fdf4;color:#166534;',
+            'warning' => 'border-color:#fde68a;background:#fffbeb;color:#92400e;',
+            'info'    => 'border-color:#bfdbfe;background:#eff6ff;color:#1e40af;',
+        ];
+
+        return sprintf(
+            '<div id="%s" class="dameos-notice dameos-notice-%s" role="%s" aria-live="polite" style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid;border-radius:12px;font-size:13px;line-height:1.45;margin-bottom:16px;%s" hidden></div>',
+            h($id),
+            $safeType,
+            $role,
+            $styles[$safeType]
+        );
     }
 }
 

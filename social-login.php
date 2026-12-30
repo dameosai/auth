@@ -24,7 +24,8 @@ if (
     || !function_exists('dameos_oauth_is_supported_provider')
     || !dameos_oauth_is_supported_provider($provider)
 ) {
-    header('Location: ' . $returnTo . '?error=unsupported_provider', true, 302);
+    auth_flash('error', auth_message('unsupported_provider'));
+    header('Location: ' . $returnTo, true, 302);
     exit;
 }
 
@@ -36,7 +37,8 @@ if ($creds['client_id'] === '' || $creds['client_secret'] === '' || $creds['redi
             'flow'     => $action,
         ]);
     }
-    header('Location: ' . $returnTo . '?error=provider_not_configured&provider=' . urlencode($provider), true, 302);
+    auth_flash('error', auth_message('provider_not_configured'));
+    header('Location: ' . $returnTo, true, 302);
     exit;
 }
 
@@ -57,7 +59,8 @@ $authUrl = dameos_oauth_build_auth_url(
 );
 
 if ($authUrl === '') {
-    header('Location: ' . $returnTo . '?error=oauth_unavailable', true, 302);
+    auth_flash('error', auth_message('oauth_unavailable'));
+    header('Location: ' . $returnTo, true, 302);
     exit;
 }
 

@@ -42,7 +42,8 @@ if (!function_exists('auth_render_forgot_password_component')) {
                         <span class="auth-progress-bar"></span>
                     </div>
 
-                    <div id="forgot-error" class="auth-form-error" role="alert" hidden></div>
+                    <?php echo auth_render_flash_notice(); ?>
+                    <?php echo auth_render_js_notice('forgot-error'); ?>
 
                     <form id="forgot-form" class="auth-form" method="POST" action="<?php echo $esc($action); ?>" novalidate>
                         <!-- First Panel: Username or Email -->

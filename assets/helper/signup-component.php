@@ -51,7 +51,8 @@ if (!function_exists('auth_render_signup_component')) {
                         <span class="auth-progress-bar"></span>
                     </div>
 
-                    <div id="signup-error" class="auth-form-error" role="alert" hidden></div>
+                    <?php echo auth_render_flash_notice(); ?>
+                    <?php echo auth_render_js_notice('signup-error'); ?>
 
                     <form id="signup-form" class="auth-form" method="POST" action="<?php echo $esc($action); ?>" novalidate>
                         <!-- First Panel: First & Last Name -->
