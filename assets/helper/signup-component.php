@@ -132,6 +132,10 @@ if (!function_exists('auth_render_signup_component')) {
                                         id="signup-phone"
                                         name="phone"
                                         class="auth-phone-input"
+                                        inputmode="numeric"
+                                        pattern="[0-9]*"
+                                        maxlength="<?php echo (int) auth_country_phone_max_digits($defaultCountry['iso']); ?>"
+                                        data-max-digits="<?php echo (int) auth_country_phone_max_digits($defaultCountry['iso']); ?>"
                                         placeholder="<?php echo $esc(auth_country_phone_placeholder($defaultCountry['iso'])); ?>"
                                         autocomplete="tel-national"
                                         required
@@ -155,6 +159,7 @@ if (!function_exists('auth_render_signup_component')) {
                                                     data-dial="<?php echo $esc($country['dial']); ?>"
                                                     data-name="<?php echo $esc($country['name']); ?>"
                                                     data-placeholder="<?php echo $esc(auth_country_phone_placeholder($country['iso'])); ?>"
+                                                    data-max-digits="<?php echo (int) auth_country_phone_max_digits($country['iso']); ?>"
                                                 >
                                                     <img
                                                         src="https://flagcdn.com/w40/<?php echo strtolower($esc($country['iso'])); ?>.png"

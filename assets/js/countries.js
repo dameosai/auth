@@ -1,6 +1,6 @@
 /* ============================================================
  * Dameosai Auth - Country Dial-Code Flag Picker (198 Countries)
- * Closed: flag + dial code | Open: searchable flag + name + dial
+ * Enforces numeric-only input and strict per-country digit limits.
  * ============================================================ */
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-phone-picker]').forEach((picker) => {
@@ -15,6 +15,41 @@ document.addEventListener('DOMContentLoaded', () => {
         const options = Array.from(picker.querySelectorAll('.auth-country-option'));
 
         if (!trigger || !menu) return;
+
+        const getMaxDigits = () => {
+            const raw = parseInt(phoneInput?.getAttribute('data-max-digits') || '12', 10);
+            return Number.isFinite(raw) && raw > 0 ? raw : 12;
+        };
+
+        const sanitizePhone = () => {
+            if (!phoneInput) return;
+            const max = getMaxDigits();
+            const digitsOnly = phoneInput.value.replace(/\D+/g, '').slice(0, max);
+            if (phoneInput.value !== digitsOnly) {
+                phoneInput.value = digitsOnly;
+            }
+        };
+
+        // Enforce numeric-only + per-country length limit while typing or pasting
+        if (phoneInput) {
+            phoneInput.addEventListener('keydown', (e) => {
+                const allowed = ['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'Enter'];
+                if (allowed.includes(e.key) || e.ctrlKey || e.metaKey) return;
+                if (!/^\d$/.test(e.key)) {
+                    e.preventDefault();
+                    return;
+                }
+                const hasSelection = phoneInput.selectionStart !== phoneInput.selectionEnd;
+                const currentDigits = phoneInput.value.replace(/\D+/g, '').length;
+                if (!hasSelection && currentDigits >= getMaxDigits()) {
+                    e.preventDefault();
+                }
+            });
+            phoneInput.addEventListener('input', sanitizePhone);
+            phoneInput.addEventListener('paste', () => {
+                window.setTimeout(sanitizePhone, 0);
+            });
+        }
 
         const closeMenu = () => {
             menu.hidden = true;
@@ -42,11 +77,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 const iso = (opt.dataset.iso || '').toUpperCase();
                 const dial = opt.dataset.dial || '';
                 const placeholder = opt.dataset.placeholder || '123 456 7890';
+                const maxDigits = opt.dataset.maxDigits || '12';
+
                 if (flagImg && iso) flagImg.src = `https://flagcdn.com/w40/${iso.toLowerCase()}.png`;
                 if (dialText) dialText.textContent = dial;
                 if (isoInput) isoInput.value = iso;
                 if (dialInput) dialInput.value = dial;
-                if (phoneInput) phoneInput.placeholder = placeholder;
+                if (phoneInput) {
+                    phoneInput.placeholder = placeholder;
+                    phoneInput.setAttribute('maxlength', maxDigits);
+                    phoneInput.setAttribute('data-max-digits', maxDigits);
+                    sanitizePhone();
+                }
 
                 options.forEach((o) => {
                     const selected = o === opt;

@@ -270,3 +270,63 @@ if (!function_exists('auth_country_phone_placeholder')) {
         return $map[strtoupper(trim($iso))] ?? '123 456 7890';
     }
 }
+
+if (!function_exists('auth_country_phone_max_digits')) {
+    function auth_country_phone_max_digits(string $iso): int
+    {
+        $map = [
+            'PK' => 10,
+            'US' => 10,
+            'CA' => 10,
+            'GB' => 10,
+            'AE' => 9,
+            'SA' => 9,
+            'QA' => 8,
+            'KW' => 8,
+            'BH' => 8,
+            'OM' => 8,
+            'IN' => 10,
+            'BD' => 10,
+            'AF' => 9,
+            'IR' => 10,
+            'TR' => 10,
+            'EG' => 10,
+            'DE' => 11,
+            'FR' => 9,
+            'IT' => 10,
+            'ES' => 9,
+            'NL' => 9,
+            'BE' => 9,
+            'CH' => 9,
+            'AT' => 10,
+            'SE' => 9,
+            'NO' => 8,
+            'DK' => 8,
+            'FI' => 9,
+            'PL' => 9,
+            'PT' => 9,
+            'IE' => 9,
+            'RU' => 10,
+            'UA' => 9,
+            'CN' => 11,
+            'JP' => 10,
+            'KR' => 10,
+            'SG' => 8,
+            'MY' => 10,
+            'ID' => 11,
+            'TH' => 9,
+            'PH' => 10,
+            'VN' => 9,
+            'AU' => 9,
+            'NZ' => 9,
+            'BR' => 11,
+            'MX' => 10,
+            'AR' => 10,
+            'ZA' => 9,
+            'NG' => 10,
+            'KE' => 9,
+            'GH' => 9,
+        ];
+        return $map[strtoupper(trim($iso))] ?? 12;
+    }
+}
