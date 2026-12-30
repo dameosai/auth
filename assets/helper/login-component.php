@@ -35,6 +35,8 @@ if (!function_exists('auth_render_login_component')) {
                         <p class="auth-subtitle"><?php echo $esc($subtitle); ?></p>
                     </header>
 
+                    <div id="login-error" class="auth-form-error" role="alert" hidden></div>
+
                     <form id="login-form" class="auth-form" method="POST" action="<?php echo $esc($action); ?>" novalidate>
                         <div class="auth-field">
                             <label for="login-email" class="auth-label">Username or Email</label>

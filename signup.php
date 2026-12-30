@@ -4,6 +4,12 @@ declare(strict_types=1);
 /* ============================================================
  * Dameosai Auth - Sign Up Page
  * ============================================================ */
+// PRG: Redirect POST to GET so Back/Refresh never triggers resubmission warning
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    header('Location: signup', true, 303);
+    exit;
+}
+
 $auth_page_title       = 'Create Account - Dameosai';
 $auth_page_description = 'Create your unified Dameosai account.';
 $auth_robots           = 'noindex, nofollow';

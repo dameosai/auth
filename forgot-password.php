@@ -1,0 +1,30 @@
+<?php
+declare(strict_types=1);
+
+/* ============================================================
+ * Dameosai Auth - Forgot Password Page
+ * ============================================================ */
+// PRG: Redirect POST to GET so Back/Refresh never triggers resubmission warning
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    header('Location: forgot-password', true, 303);
+    exit;
+}
+
+$auth_page_title       = 'Recover Password - Dameosai';
+$auth_page_description = 'Reset your unified Dameosai account password.';
+$auth_robots           = 'noindex, nofollow';
+
+require_once __DIR__ . '/assets/helper/left-panel.php';
+require_once __DIR__ . '/assets/helper/forgot-password-component.php';
+require __DIR__ . '/assets/php/header.php';
+?>
+<main class="auth-shell">
+    <?php echo auth_render_left_panel([
+        'bg_title' => 'RECOVER',
+        'bg_sub'   => 'ACCOUNT',
+        'heading'  => 'Regain Secure Access',
+        'subtitle' => 'Verify your account with a one-time 6-digit code via Email or WhatsApp and set a new password.',
+    ]); ?>
+    <?php echo auth_render_forgot_password_component(); ?>
+</main>
+<?php require __DIR__ . '/assets/php/footer.php'; ?>
