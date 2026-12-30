@@ -8,9 +8,8 @@ require_once __DIR__ . '/assets/php/helper.php';
 require_once __DIR__ . '/assets/helper/forgot-password-component.php';
 
 $notice = consume_auth_notice();
-$step   = in_array((string) ($_GET['step'] ?? 'lookup'), ['lookup', 'verify_otp', 'reset'], true)
-    ? (string) $_GET['step']
-    : 'lookup';
+$rawStep = (string) ($_GET['step'] ?? 'lookup');
+$step    = in_array($rawStep, ['lookup', 'verify_otp', 'reset'], true) ? $rawStep : 'lookup';
 
 $auth_page_title       = 'Recover Password - Dameosai';
 $auth_page_description = 'Reset your Dameosai account password.';
