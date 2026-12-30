@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/php/helper.php';
+
 /* ============================================================
  * Reusable Social Media Login Buttons Component
  * Providers: google, facebook, linkedin, instagram, github,

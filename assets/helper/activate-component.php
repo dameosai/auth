@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/php/helper.php';
+
 /* ============================================================
  * Reusable Account Activation Component (3 States)
  * confirm | active | expired

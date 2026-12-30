@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once dirname(__DIR__) . '/php/helper.php';
+
 /* ============================================================
  * Reusable 3-Bar Forgot-Password Component (Dameosai Design System)
  * Bar 1: Username or Email

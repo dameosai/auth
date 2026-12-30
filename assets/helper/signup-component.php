@@ -1,9 +1,7 @@
 <?php
 declare(strict_types=1);
 
-$liveRoot = '/home/sites/31a/f/ff536b85a5';
-$centralRoot = is_file($liveRoot . '/.env') ? $liveRoot : dirname(__DIR__, 3);
-require_once $centralRoot . '/components/components/countries.php';
+require_once dirname(__DIR__) . '/php/helper.php';
 require_once __DIR__ . '/social.php';
 
 /* ============================================================
@@ -18,13 +16,13 @@ if (!function_exists('auth_render_signup_component')) {
     {
         $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 
-        $action      = $opts['action'] ?? 'signup';
-        $loginUrl    = $opts['login_url'] ?? 'login';
-        $logoUrl     = $opts['logo_url'] ?? 'assets/img/logo.png';
+        $action      = $opts['action'] ?? auth_base_url('signup');
+        $loginUrl    = $opts['login_url'] ?? auth_base_url('login');
+        $logoUrl     = $opts['logo_url'] ?? auth_base_url('assets/img/logo.png');
         $title       = $opts['title'] ?? 'Create Account';
         $subtitle    = $opts['subtitle'] ?? 'Join Dameosai and access every workspace';
         $defaultIso  = strtoupper($opts['default_country'] ?? 'PK');
-        $countries   = dameos_get_countries();
+        $countries   = auth_get_countries();
 
         $defaultCountry = $countries[0];
         foreach ($countries as $c) {
@@ -137,9 +135,9 @@ if (!function_exists('auth_render_signup_component')) {
                                         class="auth-phone-input"
                                         inputmode="numeric"
                                         pattern="[0-9]*"
-                                        maxlength="<?php echo (int) dameos_country_phone_max_digits($defaultCountry['iso']); ?>"
-                                        data-max-digits="<?php echo (int) dameos_country_phone_max_digits($defaultCountry['iso']); ?>"
-                                        placeholder="<?php echo $esc(dameos_country_phone_placeholder($defaultCountry['iso'])); ?>"
+                                        maxlength="<?php echo (int) auth_country_phone_max_digits($defaultCountry['iso']); ?>"
+                                        data-max-digits="<?php echo (int) auth_country_phone_max_digits($defaultCountry['iso']); ?>"
+                                        placeholder="<?php echo $esc(auth_country_phone_placeholder($defaultCountry['iso'])); ?>"
                                         autocomplete="tel-national"
                                         required
                                     />
@@ -161,8 +159,8 @@ if (!function_exists('auth_render_signup_component')) {
                                                     data-iso="<?php echo $esc($country['iso']); ?>"
                                                     data-dial="<?php echo $esc($country['dial']); ?>"
                                                     data-name="<?php echo $esc($country['name']); ?>"
-                                                    data-placeholder="<?php echo $esc(dameos_country_phone_placeholder($country['iso'])); ?>"
-                                                    data-max-digits="<?php echo (int) dameos_country_phone_max_digits($country['iso']); ?>"
+                                                    data-placeholder="<?php echo $esc(auth_country_phone_placeholder($country['iso'])); ?>"
+                                                    data-max-digits="<?php echo (int) auth_country_phone_max_digits($country['iso']); ?>"
                                                 >
                                                     <img
                                                         src="https://flagcdn.com/w40/<?php echo strtolower($esc($country['iso'])); ?>.png"
