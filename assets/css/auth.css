@@ -1,0 +1,597 @@
+/* ============================================================
+ * Dameosai Auth - Standalone Stylesheet (design.md Palette)
+ * Primary: #0066FF | Hover: #0052CC | Tint: #EFF6FF
+ * Ink: #0A0A0A / #1F2937 / #64748B | Border: #E2E8F0
+ * Surface: #FFFFFF / #F8FAFC | Dark Accent: #0A0F1C
+ * ============================================================ */
+
+:root {
+    --brand-600: #0066FF;
+    --brand-700: #0052CC;
+    --brand-50: #EFF6FF;
+    --ink-950: #0A0A0A;
+    --ink-800: #1F2937;
+    --ink-500: #64748B;
+    --surface: #FFFFFF;
+    --surface-muted: #F8FAFC;
+    --border: #E2E8F0;
+    --dark-card: #0A0F1C;
+    --radius-card: 24px;
+    --radius-input: 14px;
+    --radius-pill: 999px;
+    --shadow-card: 0 4px 24px -6px rgba(15, 23, 42, 0.05);
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: 'Sreda', 'Roboto Slab', 'Inter', Arial, sans-serif;
+    color: var(--ink-950);
+    background-color: var(--surface-muted);
+    -webkit-font-smoothing: antialiased;
+}
+
+button, input {
+    font: inherit;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* ============================================================
+ * 1. Main Split Layout Shell
+ * ============================================================ */
+.auth-body {
+    min-height: 100vh;
+    padding: 16px;
+}
+
+.auth-shell {
+    max-width: 1360px;
+    min-height: calc(100vh - 32px);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+}
+
+/* ============================================================
+ * 2. Left Showcase Panel (Design.md Electric Blue Atmosphere)
+ * ============================================================ */
+.auth-left-panel {
+    display: none;
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    padding: 40px 44px;
+    border: 1px solid #dbeafe;
+    background:
+        radial-gradient(circle at 76% 18%, rgba(0, 102, 255, 0.32) 0%, rgba(0, 102, 255, 0.08) 38%, transparent 66%),
+        radial-gradient(circle at 20% 24%, rgba(0, 82, 204, 0.20) 0%, transparent 50%),
+        radial-gradient(circle at 65% 88%, rgba(56, 189, 248, 0.22) 0%, transparent 52%),
+        linear-gradient(155deg, #EFF6FF 0%, #dcebff 45%, #f8fafc 100%);
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.auth-left-stage {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 360px;
+}
+
+.auth-left-wordmark {
+    font-family: 'Inter', 'Sreda', sans-serif;
+    font-size: clamp(3.4rem, 6.2vw, 5.8rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.92;
+    color: rgba(255, 255, 255, 0.94);
+    text-shadow: 0 12px 32px rgba(0, 82, 204, 0.14);
+    user-select: none;
+    white-space: nowrap;
+}
+
+.auth-left-subword {
+    position: absolute;
+    right: 6%;
+    top: 56%;
+    font-family: 'Inter', 'Sreda', sans-serif;
+    font-size: clamp(0.85rem, 1.4vw, 1.15rem);
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: rgba(255, 255, 255, 0.88);
+    user-select: none;
+}
+
+.auth-orb-wrap {
+    position: absolute;
+    width: 204px;
+    height: 204px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.auth-orb {
+    position: relative;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.95) 0%, rgba(239, 246, 255, 0.65) 18%, rgba(0, 102, 255, 0.58) 56%, rgba(0, 82, 204, 0.92) 86%, rgba(10, 15, 28, 0.72) 100%);
+    box-shadow:
+        inset 0 -22px 34px rgba(10, 15, 28, 0.35),
+        inset 0 10px 22px rgba(255, 255, 255, 0.72),
+        0 26px 56px -14px rgba(0, 82, 204, 0.42);
+    z-index: 2;
+}
+
+.auth-orb-specular {
+    position: absolute;
+    top: 24px;
+    left: 34px;
+    width: 68px;
+    height: 36px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 74%);
+    transform: rotate(-28deg);
+}
+
+.auth-orb-rim {
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.42);
+}
+
+.auth-orb-horizon {
+    position: absolute;
+    bottom: 24px;
+    left: -18px;
+    right: -18px;
+    height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(0, 102, 255, 0.16) 65%, transparent 100%);
+    filter: blur(8px);
+    z-index: 3;
+}
+
+.auth-orb-reflection {
+    position: absolute;
+    bottom: -24px;
+    width: 148px;
+    height: 58px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0, 102, 255, 0.34) 0%, rgba(56, 189, 248, 0.14) 55%, transparent 78%);
+    filter: blur(12px);
+    z-index: 1;
+}
+
+.auth-left-copy {
+    position: relative;
+    z-index: 4;
+    max-width: 440px;
+}
+
+.auth-left-title {
+    margin: 0 0 10px;
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--ink-950);
+}
+
+.auth-left-desc {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--ink-800);
+}
+
+/* ============================================================
+ * 3. Right Column: Login Card + Bottom Workspace Strip
+ * ============================================================ */
+.auth-right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+.auth-card {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 24px;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-card);
+    background-color: var(--surface);
+    background-image:
+        linear-gradient(45deg, rgba(239, 246, 255, 0.55) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(239, 246, 255, 0.55) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(239, 246, 255, 0.55) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(239, 246, 255, 0.55) 75%);
+    background-size: 48px 48px;
+    background-position: 0 0, 0 24px, 24px -24px, -24px 0;
+}
+
+.auth-card-inner {
+    width: 100%;
+    max-width: 420px;
+}
+
+.auth-brand-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.16);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.auth-brand-badge:hover {
+    transform: translateY(-1px);
+    border-color: var(--brand-600);
+}
+
+.auth-card-head {
+    margin-bottom: 24px;
+}
+
+.auth-title {
+    margin: 0 0 6px;
+    font-size: 1.95rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--ink-950);
+}
+
+.auth-subtitle {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink-500);
+}
+
+/* ============================================================
+ * 4. Form Controls
+ * ============================================================ */
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.auth-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink-800);
+}
+
+.auth-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.auth-input-icon {
+    position: absolute;
+    left: 14px;
+    display: inline-flex;
+    align-items: center;
+    color: var(--ink-500);
+    pointer-events: none;
+}
+
+.auth-input {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px 0 42px;
+    border-radius: var(--radius-input);
+    border: 1px solid var(--border);
+    background-color: var(--surface);
+    color: var(--ink-950);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.auth-input-has-toggle {
+    padding-right: 46px;
+}
+
+.auth-input::placeholder {
+    color: var(--ink-500);
+    opacity: 0.85;
+}
+
+.auth-input:focus {
+    border-color: var(--brand-600);
+    box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+}
+
+.auth-password-toggle {
+    position: absolute;
+    right: 4px;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: transparent;
+    color: var(--ink-500);
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.auth-password-toggle:hover {
+    color: var(--ink-950);
+    background-color: var(--brand-50);
+}
+
+.auth-password-toggle .icon-eye-off { display: none; }
+.auth-password-toggle.is-visible .icon-eye { display: none; }
+.auth-password-toggle.is-visible .icon-eye-off { display: block; }
+
+.auth-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.82rem;
+}
+
+.auth-remember {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink-500);
+    cursor: pointer;
+    user-select: none;
+    min-height: 44px;
+}
+
+.auth-checkbox {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--brand-600);
+    cursor: pointer;
+}
+
+.auth-link-dark {
+    color: var(--ink-950);
+    font-weight: 600;
+    transition: color 0.15s ease;
+}
+
+.auth-link-dark:hover {
+    color: var(--brand-600);
+}
+
+.auth-link-accent {
+    color: var(--brand-600);
+    font-weight: 700;
+    transition: color 0.15s ease;
+}
+
+.auth-link-accent:hover {
+    color: var(--brand-700);
+    text-decoration: underline;
+}
+
+/* ============================================================
+ * 5. Buttons & Divider
+ * ============================================================ */
+.auth-btn-primary {
+    width: 100%;
+    height: 48px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--brand-600);
+    color: var(--surface);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 10px 22px -10px rgba(0, 102, 255, 0.65);
+    transition: background-color 0.16s ease, transform 0.12s ease;
+}
+
+.auth-btn-primary:hover {
+    background-color: var(--brand-700);
+}
+
+.auth-btn-primary:active {
+    transform: translateY(1px);
+}
+
+.auth-btn-primary:focus-visible {
+    outline: 2px solid var(--brand-600);
+    outline-offset: 2px;
+}
+
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    color: var(--ink-500);
+    margin: 2px 0;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background-color: var(--border);
+}
+
+.auth-btn-google {
+    width: 100%;
+    height: 48px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background-color: var(--surface);
+    color: var(--ink-950);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.auth-btn-google:hover {
+    border-color: var(--brand-600);
+    background-color: var(--brand-50);
+}
+
+.auth-switch-text {
+    margin: 4px 0 0;
+    text-align: center;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.84rem;
+    color: var(--ink-500);
+}
+
+/* ============================================================
+ * 6. Bottom Ecosystem Card (Matches Reference Footer Strip)
+ * ============================================================ */
+.auth-trust-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 24px;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--border);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-card);
+}
+
+.auth-avatar-stack {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.auth-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--surface);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--surface);
+}
+
+.auth-avatar + .auth-avatar {
+    margin-left: -10px;
+}
+
+.auth-avatar-1 { background: var(--brand-600); }
+.auth-avatar-2 { background: var(--dark-card); }
+.auth-avatar-3 { background: var(--brand-700); }
+
+.auth-trust-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.auth-trust-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--ink-950);
+}
+
+.auth-trust-sub {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    color: var(--ink-500);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ============================================================
+ * 7. Responsive Breakpoints & Reduced Motion
+ * ============================================================ */
+@media (min-width: 960px) {
+    .auth-body {
+        padding: 20px;
+    }
+
+    .auth-shell {
+        min-height: calc(100vh - 40px);
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    }
+
+    .auth-left-panel {
+        display: flex;
+    }
+
+    .auth-card {
+        padding: 44px 48px;
+    }
+}
+
+@media (max-width: 420px) {
+    .auth-body {
+        padding: 12px;
+    }
+
+    .auth-card {
+        padding: 28px 18px;
+    }
+
+    .auth-title {
+        font-size: 1.65rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}

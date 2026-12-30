@@ -1,0 +1,19 @@
+<?php
+declare(strict_types=1);
+
+/* ============================================================
+ * Dameosai Auth - Login Page
+ * ============================================================ */
+$auth_page_title       = 'Sign In - Dameosai';
+$auth_page_description = 'Sign in to access your unified Dameosai workspace.';
+$auth_robots           = 'noindex, nofollow';
+
+require_once __DIR__ . '/assets/helper/left-panel.php';
+require_once __DIR__ . '/assets/helper/login-component.php';
+require __DIR__ . '/assets/php/header.php';
+?>
+<main class="auth-shell">
+    <?php echo auth_render_left_panel(); ?>
+    <?php echo auth_render_login_component(); ?>
+</main>
+<?php require __DIR__ . '/assets/php/footer.php'; ?>
