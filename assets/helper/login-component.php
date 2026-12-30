@@ -128,18 +128,6 @@ if (!function_exists('auth_render_login_component')) {
                     </form>
                 </div>
             </div>
-
-            <div class="auth-trust-card">
-                <div class="auth-avatar-stack" aria-hidden="true">
-                    <span class="auth-avatar auth-avatar-1">D</span>
-                    <span class="auth-avatar auth-avatar-2">L</span>
-                    <span class="auth-avatar auth-avatar-3">S</span>
-                </div>
-                <div class="auth-trust-copy">
-                    <strong class="auth-trust-title">Unified Ecosystem</strong>
-                    <span class="auth-trust-sub">Dameosai &bull; LMS &bull; PMS &bull; HRMS &bull; Support</span>
-                </div>
-            </div>
         </section>
         <?php
         return (string) ob_get_clean();
