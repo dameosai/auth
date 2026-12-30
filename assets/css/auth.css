@@ -202,6 +202,15 @@ a {
     color: var(--ink-800);
 }
 
+.auth-left-copyright {
+    margin: 18px 0 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--ink-500);
+}
+
 /* ============================================================
  * 3. Right Column: Login Card + Bottom Workspace Strip
  * ============================================================ */

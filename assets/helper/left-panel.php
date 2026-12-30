@@ -37,6 +37,7 @@ if (!function_exists('auth_render_left_panel')) {
             <div class="auth-left-copy">
                 <h2 class="auth-left-title"><?php echo $esc($heading); ?></h2>
                 <p class="auth-left-desc"><?php echo $esc($subtitle); ?></p>
+                <p class="auth-left-copyright">&copy; <?php echo date('Y'); ?> DAMEOSAI</p>
             </div>
         </aside>
         <?php
