@@ -74,20 +74,6 @@ if (!function_exists('auth_render_forgot_password_component')) {
                         <!-- Second Panel: Delivery Channel + 60s Send Code + 6-digit OTP Boxes -->
                         <div class="auth-step" data-forgot-step="1" hidden>
                             <div class="auth-field">
-                                <label for="forgot-channel" class="auth-label">Send Verification Code Via</label>
-                                <div class="auth-channel-row">
-                                    <select id="forgot-channel" name="channel" class="auth-select" required>
-                                        <option value="email">Email</option>
-                                        <option value="whatsapp">WhatsApp</option>
-                                        <option value="sms" disabled>SMS (Coming Soon)</option>
-                                    </select>
-                                    <button type="button" id="forgot-send-code" class="auth-btn-send" data-cooldown-seconds="60">
-                                        Send Code
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div class="auth-field">
                                 <label class="auth-label" for="otp-digit-1">Enter 6-Digit Code</label>
                                 <input type="hidden" name="otp" id="forgot-otp-value" data-otp-value value="" />
                                 <div class="auth-otp-grid" data-otp-group>
@@ -103,6 +89,20 @@ if (!function_exists('auth_render_forgot_password_component')) {
                                             required
                                         />
                                     <?php endfor; ?>
+                                </div>
+                            </div>
+
+                            <div class="auth-field">
+                                <label for="forgot-channel" class="auth-label">Send Verification Code Via</label>
+                                <div class="auth-channel-row">
+                                    <select id="forgot-channel" name="channel" class="auth-select" required>
+                                        <option value="email">Email</option>
+                                        <option value="whatsapp">WhatsApp</option>
+                                        <option value="sms" disabled>SMS (Coming Soon)</option>
+                                    </select>
+                                    <button type="button" id="forgot-send-code" class="auth-btn-send" data-cooldown-seconds="60">
+                                        Send Code
+                                    </button>
                                 </div>
                             </div>
 
