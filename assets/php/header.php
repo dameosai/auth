@@ -3,11 +3,18 @@ declare(strict_types=1);
 
 $auth_page_title       = isset($auth_page_title) ? (string) $auth_page_title : 'Dameosai';
 $auth_page_description = isset($auth_page_description) ? (string) $auth_page_description : 'Dameosai Authentication';
-$auth_robots           = isset($auth_robots) ? (string) $auth_robots : '';
+$auth_robots           = isset($auth_robots) && $auth_robots !== '' ? (string) $auth_robots : 'noindex, nofollow';
 $auth_favicon          = isset($auth_favicon) ? (string) $auth_favicon : '';
 $auth_load_recaptcha   = !empty($auth_load_recaptcha);
 $auth_body_class       = isset($auth_body_class) ? (string) $auth_body_class : 'bg-white font-sans min-h-screen flex flex-col';
 $auth_extra_head       = isset($auth_extra_head) ? (string) $auth_extra_head : '';
+
+$auth_req_path = trim((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH), '/');
+$auth_req_path = preg_replace('/\.php$/i', '', $auth_req_path) ?? $auth_req_path;
+$auth_canonical_url = function_exists('auth_base_url') ? auth_base_url($auth_req_path) : '/' . $auth_req_path;
+$auth_favicon_url = $auth_favicon !== ''
+    ? (function_exists('site_base_url') ? site_base_url($auth_favicon) : '/' . ltrim($auth_favicon, '/'))
+    : '';
 
 $auth_css_file = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'css' . DIRECTORY_SEPARATOR . 'auth.css';
 $auth_css_ver  = is_file($auth_css_file) ? (int) @filemtime($auth_css_file) : 0;
@@ -18,14 +25,25 @@ $auth_esc = static fn(string $value): string => htmlspecialchars($value, ENT_QUO
 <html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="<?php echo $auth_esc($auth_page_description); ?>" />
-    <?php if ($auth_robots !== ''): ?>
     <meta name="robots" content="<?php echo $auth_esc($auth_robots); ?>" />
-    <?php endif; ?>
+    <meta name="author" content="Dameosai" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content="#0066cc" />
+    <link rel="canonical" href="<?php echo $auth_esc($auth_canonical_url); ?>" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Dameosai" />
+    <meta property="og:title" content="<?php echo $auth_esc($auth_page_title); ?>" />
+    <meta property="og:description" content="<?php echo $auth_esc($auth_page_description); ?>" />
+    <meta property="og:url" content="<?php echo $auth_esc($auth_canonical_url); ?>" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="<?php echo $auth_esc($auth_page_title); ?>" />
+    <meta name="twitter:description" content="<?php echo $auth_esc($auth_page_description); ?>" />
     <title><?php echo $auth_esc($auth_page_title); ?></title>
-    <?php if ($auth_favicon !== ''): ?>
-    <link rel="icon" type="image/png" href="<?php echo $auth_esc(function_exists('site_base_url') ? site_base_url($auth_favicon) : '../' . ltrim($auth_favicon, '/')); ?>" />
+    <?php if ($auth_favicon_url !== ''): ?>
+    <link rel="icon" type="image/png" href="<?php echo $auth_esc($auth_favicon_url); ?>" />
     <?php endif; ?>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
     <link href="https://fonts.cdnfonts.com/css/sreda" rel="stylesheet" />
