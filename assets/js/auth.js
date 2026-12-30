@@ -165,6 +165,63 @@ document.addEventListener('DOMContentLoaded', () => {
         group.closest('form')?.addEventListener('submit', sync);
     });
 
+    // Custom UI dropdown for verification channel (Email / WhatsApp / disabled SMS)
+    document.querySelectorAll('[data-channel-dropdown]').forEach((dropdown) => {
+        const trigger = dropdown.querySelector('[data-channel-trigger]');
+        const menu = dropdown.querySelector('[data-channel-menu]');
+        const hiddenInput = dropdown.querySelector('input[type="hidden"]');
+        const selectedLabel = dropdown.querySelector('[data-channel-selected-label]');
+        const selectedIcon = dropdown.querySelector('[data-channel-selected-icon]');
+        const options = Array.from(dropdown.querySelectorAll('[data-channel-option]'));
+        if (!trigger || !menu || !hiddenInput) return;
+
+        const setOpen = (open) => {
+            menu.hidden = !open;
+            trigger.setAttribute('aria-expanded', String(open));
+        };
+
+        trigger.addEventListener('click', () => {
+            setOpen(menu.hidden);
+        });
+
+        options.forEach((opt) => {
+            opt.addEventListener('click', () => {
+                if (opt.disabled || opt.getAttribute('aria-disabled') === 'true') return;
+                const value = opt.getAttribute('data-channel-option') || 'email';
+                const label = opt.getAttribute('data-channel-label') || value;
+                const icon = opt.querySelector('.auth-channel-icon');
+
+                hiddenInput.value = value;
+                if (selectedLabel) selectedLabel.textContent = label;
+                if (selectedIcon && icon) {
+                    selectedIcon.className = icon.className;
+                    selectedIcon.innerHTML = icon.innerHTML;
+                }
+
+                options.forEach((item) => {
+                    const active = item === opt;
+                    item.classList.toggle('is-selected', active);
+                    item.setAttribute('aria-selected', String(active));
+                });
+
+                setOpen(false);
+                trigger.focus();
+            });
+        });
+
+        dropdown.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !menu.hidden) {
+                e.preventDefault();
+                setOpen(false);
+                trigger.focus();
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!dropdown.contains(e.target)) setOpen(false);
+        });
+    });
+
     // 60-second send-code cooldown timer
     const sendCodeBtn = document.getElementById('forgot-send-code');
     if (sendCodeBtn) {

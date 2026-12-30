@@ -95,13 +95,54 @@ if (!function_exists('auth_render_forgot_password_component')) {
                             </div>
 
                             <div class="auth-field">
-                                <label for="forgot-channel" class="auth-label">Send Verification Code Via</label>
+                                <label for="forgot-channel-btn" class="auth-label">Send Verification Code Via</label>
                                 <div class="auth-channel-row">
-                                    <select id="forgot-channel" name="channel" class="auth-select" required>
-                                        <option value="email">Email</option>
-                                        <option value="whatsapp">WhatsApp</option>
-                                        <option value="sms" disabled>SMS (Coming Soon)</option>
-                                    </select>
+                                    <div class="auth-channel-dropdown" data-channel-dropdown>
+                                        <input type="hidden" id="forgot-channel" name="channel" value="email" required />
+                                        <button
+                                            type="button"
+                                            id="forgot-channel-btn"
+                                            class="auth-channel-trigger"
+                                            aria-haspopup="listbox"
+                                            aria-expanded="false"
+                                            aria-controls="forgot-channel-menu"
+                                            data-channel-trigger
+                                        >
+                                            <span class="auth-channel-trigger-main">
+                                                <span class="auth-channel-icon is-email" data-channel-selected-icon aria-hidden="true">
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>
+                                                </span>
+                                                <span class="auth-channel-selected-label" data-channel-selected-label>Email</span>
+                                            </span>
+                                            <svg class="auth-channel-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                                        </button>
+
+                                        <div id="forgot-channel-menu" class="auth-channel-menu" role="listbox" aria-label="Verification channel" data-channel-menu hidden>
+                                            <button type="button" class="auth-channel-option is-selected" role="option" aria-selected="true" data-channel-option="email" data-channel-label="Email">
+                                                <span class="auth-channel-icon is-email" aria-hidden="true">
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>
+                                                </span>
+                                                <span class="auth-channel-option-label">Email</span>
+                                                <svg class="auth-channel-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                            </button>
+
+                                            <button type="button" class="auth-channel-option" role="option" aria-selected="false" data-channel-option="whatsapp" data-channel-label="WhatsApp">
+                                                <span class="auth-channel-icon is-whatsapp" aria-hidden="true">
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>
+                                                </span>
+                                                <span class="auth-channel-option-label">WhatsApp</span>
+                                                <svg class="auth-channel-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                            </button>
+
+                                            <button type="button" class="auth-channel-option is-disabled" role="option" aria-selected="false" aria-disabled="true" data-channel-option="sms" data-channel-label="SMS" disabled>
+                                                <span class="auth-channel-icon is-sms" aria-hidden="true">
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>
+                                                </span>
+                                                <span class="auth-channel-option-label">SMS</span>
+                                                <span class="auth-channel-badge">Soon</span>
+                                            </button>
+                                        </div>
+                                    </div>
                                     <button type="button" id="forgot-send-code" class="auth-btn-send" data-cooldown-seconds="60">
                                         Send Code
                                     </button>
