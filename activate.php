@@ -13,9 +13,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 $rawState = strtolower(trim((string) ($_GET['state'] ?? 'confirm')));
 $state    = in_array($rawState, ['confirm', 'active', 'expired'], true) ? $rawState : 'confirm';
 
-$auth_page_title       = 'Activate Account - Dameosai';
-$auth_page_description = 'Confirm and activate your Dameosai account.';
-$auth_robots           = 'noindex, nofollow';
+$auth_meta = [
+    'title'       => 'Activate Account - Dameosai',
+    'description' => 'Confirm and activate your Dameosai account.',
+    'keywords'    => 'Dameosai, activate account, email verification',
+    'robots'      => 'noindex, nofollow',
+    'canonical'   => 'activate',
+];
 
 require_once __DIR__ . '/assets/helper/left-panel.php';
 require_once __DIR__ . '/assets/helper/activate-component.php';

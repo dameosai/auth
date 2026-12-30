@@ -10,9 +10,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     exit;
 }
 
-$auth_page_title       = 'Recover Password - Dameosai';
-$auth_page_description = 'Reset your unified Dameosai account password.';
-$auth_robots           = 'noindex, nofollow';
+$auth_meta = [
+    'title'       => 'Recover Password - Dameosai',
+    'description' => 'Reset your unified Dameosai account password.',
+    'keywords'    => 'Dameosai, forgot password, password reset, account recovery',
+    'robots'      => 'noindex, nofollow',
+    'canonical'   => 'forgot-password',
+];
 
 require_once __DIR__ . '/assets/helper/left-panel.php';
 require_once __DIR__ . '/assets/helper/forgot-password-component.php';

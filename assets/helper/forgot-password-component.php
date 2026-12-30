@@ -19,7 +19,7 @@ if (!function_exists('auth_render_forgot_password_component')) {
 
         $action   = $opts['action'] ?? 'forgot-password';
         $loginUrl = $opts['login_url'] ?? 'login';
-        $logoUrl  = $opts['logo_url'] ?? 'assets/img/logo.png';
+        $logoUrl  = $opts['logo_url'] ?? auth_logo_url();
         $title    = $opts['title'] ?? 'Recover Password';
         $subtitle = $opts['subtitle'] ?? 'Verify your identity to reset your password';
 
@@ -28,9 +28,7 @@ if (!function_exists('auth_render_forgot_password_component')) {
         <section class="auth-right-col" aria-label="Password recovery form">
             <div class="auth-card">
                 <div class="auth-card-inner">
-                    <a href="/" class="auth-brand-badge" aria-label="Dameosai home">
-                        <img src="<?php echo $esc($logoUrl); ?>" alt="Dameosai" class="auth-logo-img" />
-                    </a>
+                    <?php echo auth_render_logo(['logo_url' => $logoUrl]); ?>
 
                     <header class="auth-card-head">
                         <h1 class="auth-title"><?php echo $esc($title); ?></h1>

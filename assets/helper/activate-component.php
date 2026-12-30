@@ -18,7 +18,7 @@ if (!function_exists('auth_render_activate_component')) {
         $state    = strtolower(trim($opts['state'] ?? 'confirm'));
         $loginUrl = $opts['login_url'] ?? 'login';
         $signupUrl = $opts['signup_url'] ?? 'signup';
-        $logoUrl  = $opts['logo_url'] ?? 'assets/img/logo.png';
+        $logoUrl  = $opts['logo_url'] ?? auth_logo_url();
         $action   = $opts['action'] ?? 'activate';
 
         $views = [
@@ -49,9 +49,7 @@ if (!function_exists('auth_render_activate_component')) {
         <section class="auth-right-col" aria-label="Account activation">
             <div class="auth-card">
                 <div class="auth-card-inner auth-center">
-                    <a href="/" class="auth-brand-badge" aria-label="Dameosai home">
-                        <img src="<?php echo $esc($logoUrl); ?>" alt="Dameosai" class="auth-logo-img" />
-                    </a>
+                    <?php echo auth_render_logo(['logo_url' => $logoUrl]); ?>
 
                     <div class="auth-status-icon auth-status-<?php echo $esc($view['badge']); ?>" aria-hidden="true">
                         <?php echo $view['icon']; ?>

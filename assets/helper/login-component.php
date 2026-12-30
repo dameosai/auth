@@ -22,16 +22,14 @@ if (!function_exists('auth_render_login_component')) {
         $title       = $opts['title'] ?? 'Welcome Back';
         $subtitle    = $opts['subtitle'] ?? 'Sign in to access your unified workspace';
         $submitLabel = $opts['submit_label'] ?? 'Sign In';
-        $logoUrl     = $opts['logo_url'] ?? 'assets/img/logo.png';
+        $logoUrl     = $opts['logo_url'] ?? auth_logo_url();
 
         ob_start();
         ?>
         <section class="auth-right-col" aria-label="Sign in form">
             <div class="auth-card">
                 <div class="auth-card-inner">
-                    <a href="/" class="auth-brand-badge" aria-label="Dameosai home">
-                        <img src="<?php echo $esc($logoUrl); ?>" alt="Dameosai" class="auth-logo-img" />
-                    </a>
+                    <?php echo auth_render_logo(['logo_url' => $logoUrl]); ?>
 
                     <header class="auth-card-head">
                         <h1 class="auth-title"><?php echo $esc($title); ?></h1>

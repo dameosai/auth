@@ -148,3 +148,258 @@ if (!function_exists('h')) {
         return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
     }
 }
+
+/* ============================================================
+ * 5. Dynamic Branding, Logo, Favicon & SEO/Social Metadata
+ * ============================================================ */
+if (!function_exists('auth_site_name')) {
+    function auth_site_name(): string
+    {
+        $name = function_exists('dameos_env') ? trim((string) (dameos_env('SITE_NAME', '') ?? '')) : '';
+        return $name !== '' ? $name : 'Dameosai';
+    }
+}
+
+if (!function_exists('auth_asset_url')) {
+    /**
+     * Resolves a local asset under auth/ with filemtime cache-busting.
+     */
+    function auth_asset_url(string $relativePath): string
+    {
+        $clean    = ltrim($relativePath, '/');
+        $diskPath = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $clean);
+        $url      = $clean;
+        if (is_file($diskPath)) {
+            $ver = (int) @filemtime($diskPath);
+            if ($ver > 0) {
+                $url .= '?v=' . $ver;
+            }
+        }
+        return $url;
+    }
+}
+
+if (!function_exists('auth_logo_url')) {
+    /**
+     * Resolves the brand logo URL from .env override or local assets/img/logo.*
+     */
+    function auth_logo_url(): string
+    {
+        if (function_exists('dameos_env')) {
+            foreach (['AUTH_LOGO_URL', 'SITE_LOGO_URL'] as $envKey) {
+                $override = trim((string) (dameos_env($envKey, '') ?? ''));
+                if ($override !== '') {
+                    return $override;
+                }
+            }
+        }
+
+        $authRoot = dirname(__DIR__, 2);
+        foreach (['assets/img/logo.png', 'assets/img/logo.svg', 'assets/img/logo.webp'] as $candidate) {
+            if (is_file($authRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $candidate))) {
+                return auth_asset_url($candidate);
+            }
+        }
+
+        return 'assets/img/logo.png';
+    }
+}
+
+if (!function_exists('auth_favicon_url')) {
+    /**
+     * Resolves the favicon URL from .env override, local assets/img/favicon.*, or logo fallback.
+     */
+    function auth_favicon_url(): string
+    {
+        if (function_exists('dameos_env')) {
+            foreach (['AUTH_FAVICON_URL', 'SITE_FAVICON_URL'] as $envKey) {
+                $override = trim((string) (dameos_env($envKey, '') ?? ''));
+                if ($override !== '') {
+                    return $override;
+                }
+            }
+        }
+
+        $authRoot = dirname(__DIR__, 2);
+        foreach (['assets/img/favicon.png', 'assets/img/favicon.ico', 'assets/img/favicon.svg', 'favicon.ico'] as $candidate) {
+            if (is_file($authRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $candidate))) {
+                return auth_asset_url($candidate);
+            }
+        }
+
+        return auth_logo_url();
+    }
+}
+
+if (!function_exists('auth_absolute_url')) {
+    /**
+     * Converts a relative asset or page path to an absolute URL when AUTH_SITE_URL is set.
+     */
+    function auth_absolute_url(string $path): string
+    {
+        $trimmed = trim($path);
+        if ($trimmed === '' || preg_match('#^https?://#i', $trimmed) === 1) {
+            return $trimmed;
+        }
+        return auth_base_url($trimmed);
+    }
+}
+
+if (!function_exists('auth_render_logo')) {
+    /**
+     * Renders the unified brand logo link used across all 4 auth pages.
+     *
+     * @param array<string, string> $opts
+     */
+    function auth_render_logo(array $opts = []): string
+    {
+        $siteName = auth_site_name();
+        $logoUrl  = isset($opts['logo_url']) && trim($opts['logo_url']) !== ''
+            ? trim($opts['logo_url'])
+            : auth_logo_url();
+        $homeUrl  = isset($opts['home_url']) && trim($opts['home_url']) !== ''
+            ? trim($opts['home_url'])
+            : '/';
+        $alt      = isset($opts['alt']) && trim($opts['alt']) !== ''
+            ? trim($opts['alt'])
+            : $siteName;
+        $imgClass = isset($opts['class']) && trim($opts['class']) !== ''
+            ? trim($opts['class'])
+            : 'auth-logo-img';
+
+        return '<a href="' . h($homeUrl) . '" class="auth-brand-badge" aria-label="' . h($siteName . ' home') . '">'
+            . '<img src="' . h($logoUrl) . '" alt="' . h($alt) . '" class="' . h($imgClass) . '" decoding="async" />'
+            . '</a>';
+    }
+}
+
+if (!function_exists('auth_page_meta')) {
+    /**
+     * Builds normalized SEO, robots, favicon, Open Graph, and Twitter/X metadata.
+     *
+     * @param array<string, mixed> $overrides
+     * @return array<string, string>
+     */
+    function auth_page_meta(array $overrides = []): array
+    {
+        $siteName    = auth_site_name();
+        $title       = trim((string) ($overrides['title'] ?? ($siteName . ' Account')));
+        $description = trim((string) ($overrides['description'] ?? ('Secure authentication portal for ' . $siteName . ' workspaces.')));
+        $keywordsRaw = $overrides['keywords'] ?? ($overrides['tags'] ?? '');
+        $keywords    = is_array($keywordsRaw)
+            ? implode(', ', array_filter(array_map('trim', array_map('strval', $keywordsRaw))))
+            : trim((string) $keywordsRaw);
+
+        $robots      = trim((string) ($overrides['robots'] ?? 'noindex, nofollow'));
+        $author      = trim((string) ($overrides['author'] ?? $siteName));
+        $themeColor  = trim((string) ($overrides['theme_color'] ?? '#0066FF'));
+        $locale      = trim((string) ($overrides['og_locale'] ?? 'en_US'));
+        $favicon     = trim((string) ($overrides['favicon'] ?? auth_favicon_url()));
+        $image       = trim((string) ($overrides['image'] ?? ($overrides['og_image'] ?? auth_logo_url())));
+        $imageAbs    = auth_absolute_url($image);
+
+        $canonicalInput = trim((string) ($overrides['canonical'] ?? ''));
+        $canonical      = $canonicalInput !== '' ? auth_absolute_url($canonicalInput) : '';
+
+        $ogTitle       = trim((string) ($overrides['og_title'] ?? $title));
+        $ogDescription = trim((string) ($overrides['og_description'] ?? $description));
+        $ogType        = trim((string) ($overrides['og_type'] ?? 'website'));
+        $ogUrl         = trim((string) ($overrides['og_url'] ?? $canonical));
+        $ogSiteName    = trim((string) ($overrides['og_site_name'] ?? $siteName));
+
+        $twitterCard  = trim((string) ($overrides['twitter_card'] ?? 'summary_large_image'));
+        $twitterTitle = trim((string) ($overrides['twitter_title'] ?? $ogTitle));
+        $twitterDesc  = trim((string) ($overrides['twitter_description'] ?? $ogDescription));
+        $twitterImage = auth_absolute_url(trim((string) ($overrides['twitter_image'] ?? $image)));
+        $twitterSite  = trim((string) ($overrides['twitter_site'] ?? (function_exists('dameos_env') ? (string) (dameos_env('TWITTER_HANDLE', '') ?? '') : '')));
+
+        return [
+            'title'               => $title,
+            'description'         => $description,
+            'keywords'            => $keywords,
+            'robots'              => $robots,
+            'author'              => $author,
+            'theme_color'         => $themeColor,
+            'canonical'           => $canonical,
+            'favicon'             => $favicon,
+            'og_type'             => $ogType,
+            'og_site_name'        => $ogSiteName,
+            'og_title'            => $ogTitle,
+            'og_description'      => $ogDescription,
+            'og_image'            => $imageAbs,
+            'og_url'              => $ogUrl,
+            'og_locale'           => $locale,
+            'twitter_card'        => $twitterCard,
+            'twitter_title'       => $twitterTitle,
+            'twitter_description' => $twitterDesc,
+            'twitter_image'       => $twitterImage,
+            'twitter_site'        => $twitterSite,
+        ];
+    }
+}
+
+if (!function_exists('auth_render_meta_tags')) {
+    /**
+     * Renders production-grade HTML <title>, SEO, robots, favicon, Open Graph, and Twitter/X tags.
+     *
+     * @param array<string, string> $meta
+     */
+    function auth_render_meta_tags(array $meta): string
+    {
+        $lines = [];
+
+        // Main document metadata
+        $lines[] = '<title>' . h($meta['title']) . '</title>';
+        $lines[] = '<meta name="title" content="' . h($meta['title']) . '" />';
+        $lines[] = '<meta name="description" content="' . h($meta['description']) . '" />';
+        if ($meta['keywords'] !== '') {
+            $lines[] = '<meta name="keywords" content="' . h($meta['keywords']) . '" />';
+        }
+        $lines[] = '<meta name="author" content="' . h($meta['author']) . '" />';
+        $lines[] = '<meta name="robots" content="' . h($meta['robots']) . '" />';
+        $lines[] = '<meta name="googlebot" content="' . h($meta['robots']) . '" />';
+        $lines[] = '<meta name="theme-color" content="' . h($meta['theme_color']) . '" />';
+        $lines[] = '<meta name="referrer" content="strict-origin-when-cross-origin" />';
+
+        // Canonical URL
+        if ($meta['canonical'] !== '') {
+            $lines[] = '<link rel="canonical" href="' . h($meta['canonical']) . '" />';
+        }
+
+        // Favicon & touch icon
+        if ($meta['favicon'] !== '') {
+            $ext  = strtolower(pathinfo((string) parse_url($meta['favicon'], PHP_URL_PATH), PATHINFO_EXTENSION));
+            $mime = $ext === 'svg' ? 'image/svg+xml' : ($ext === 'ico' ? 'image/x-icon' : 'image/png');
+            $lines[] = '<link rel="icon" type="' . h($mime) . '" href="' . h($meta['favicon']) . '" />';
+            $lines[] = '<link rel="shortcut icon" type="' . h($mime) . '" href="' . h($meta['favicon']) . '" />';
+            $lines[] = '<link rel="apple-touch-icon" href="' . h($meta['favicon']) . '" />';
+        }
+
+        // Open Graph (Facebook, LinkedIn, WhatsApp, Discord)
+        $lines[] = '<meta property="og:type" content="' . h($meta['og_type']) . '" />';
+        $lines[] = '<meta property="og:site_name" content="' . h($meta['og_site_name']) . '" />';
+        $lines[] = '<meta property="og:title" content="' . h($meta['og_title']) . '" />';
+        $lines[] = '<meta property="og:description" content="' . h($meta['og_description']) . '" />';
+        $lines[] = '<meta property="og:locale" content="' . h($meta['og_locale']) . '" />';
+        if ($meta['og_url'] !== '') {
+            $lines[] = '<meta property="og:url" content="' . h($meta['og_url']) . '" />';
+        }
+        if ($meta['og_image'] !== '') {
+            $lines[] = '<meta property="og:image" content="' . h($meta['og_image']) . '" />';
+            $lines[] = '<meta property="og:image:alt" content="' . h($meta['og_title']) . '" />';
+        }
+
+        // Twitter / X Card
+        $lines[] = '<meta name="twitter:card" content="' . h($meta['twitter_card']) . '" />';
+        $lines[] = '<meta name="twitter:title" content="' . h($meta['twitter_title']) . '" />';
+        $lines[] = '<meta name="twitter:description" content="' . h($meta['twitter_description']) . '" />';
+        if ($meta['twitter_image'] !== '') {
+            $lines[] = '<meta name="twitter:image" content="' . h($meta['twitter_image']) . '" />';
+        }
+        if ($meta['twitter_site'] !== '') {
+            $lines[] = '<meta name="twitter:site" content="' . h($meta['twitter_site']) . '" />';
+        }
+
+        return implode("\n    ", $lines) . "\n";
+    }
+}

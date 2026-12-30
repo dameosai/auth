@@ -18,7 +18,7 @@ if (!function_exists('auth_render_signup_component')) {
 
         $action      = $opts['action'] ?? auth_base_url('signup');
         $loginUrl    = $opts['login_url'] ?? auth_base_url('login');
-        $logoUrl     = $opts['logo_url'] ?? auth_base_url('assets/img/logo.png');
+        $logoUrl     = $opts['logo_url'] ?? auth_logo_url();
         $title       = $opts['title'] ?? 'Create Account';
         $subtitle    = $opts['subtitle'] ?? 'Join Dameosai and access every workspace';
         $defaultIso  = strtoupper($opts['default_country'] ?? 'PK');
@@ -37,9 +37,7 @@ if (!function_exists('auth_render_signup_component')) {
         <section class="auth-right-col" aria-label="Create account form">
             <div class="auth-card">
                 <div class="auth-card-inner">
-                    <a href="/" class="auth-brand-badge" aria-label="Dameosai home">
-                        <img src="<?php echo $esc($logoUrl); ?>" alt="Dameosai" class="auth-logo-img" />
-                    </a>
+                    <?php echo auth_render_logo(['logo_url' => $logoUrl]); ?>
 
                     <header class="auth-card-head">
                         <h1 class="auth-title"><?php echo $esc($title); ?></h1>

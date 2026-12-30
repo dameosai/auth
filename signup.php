@@ -10,9 +10,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     exit;
 }
 
-$auth_page_title       = 'Create Account - Dameosai';
-$auth_page_description = 'Create your unified Dameosai account.';
-$auth_robots           = 'noindex, nofollow';
+$auth_meta = [
+    'title'       => 'Create Account - Dameosai',
+    'description' => 'Create your unified Dameosai account.',
+    'keywords'    => 'Dameosai, sign up, register, create account',
+    'robots'      => 'noindex, nofollow',
+    'canonical'   => 'signup',
+];
 
 require_once __DIR__ . '/assets/helper/left-panel.php';
 require_once __DIR__ . '/assets/helper/signup-component.php';

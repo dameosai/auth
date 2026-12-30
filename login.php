@@ -10,9 +10,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     exit;
 }
 
-$auth_page_title       = 'Sign In - Dameosai';
-$auth_page_description = 'Sign in to access your unified Dameosai workspace.';
-$auth_robots           = 'noindex, nofollow';
+$auth_meta = [
+    'title'       => 'Sign In - Dameosai',
+    'description' => 'Sign in to access your unified Dameosai workspace.',
+    'keywords'    => 'Dameosai, sign in, login, unified account, SSO',
+    'robots'      => 'noindex, nofollow',
+    'canonical'   => 'login',
+];
 
 require_once __DIR__ . '/assets/helper/left-panel.php';
 require_once __DIR__ . '/assets/helper/login-component.php';
