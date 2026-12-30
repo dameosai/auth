@@ -38,6 +38,10 @@ $page = $views[$state] ?? $views['invalid'];
 
 $auth_page_title       = $page['title'] . ' - Dameosai';
 $auth_page_description = 'Dameosai account verification.';
+$auth_robots           = 'noindex, nofollow';
+$auth_canonical_url    = auth_base_url('activate');
+$auth_og_type          = 'website';
+$auth_twitter_card     = 'summary';
 require __DIR__ . '/assets/php/header.php';
 
 echo auth_render_activate_page($page);

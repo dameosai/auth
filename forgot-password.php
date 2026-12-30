@@ -14,6 +14,10 @@ $step   = in_array((string) ($_GET['step'] ?? 'lookup'), ['lookup', 'verify_otp'
 
 $auth_page_title       = 'Recover Password - Dameosai';
 $auth_page_description = 'Reset your Dameosai account password.';
+$auth_robots           = 'noindex, nofollow';
+$auth_canonical_url    = auth_base_url('forgot-password');
+$auth_og_type          = 'website';
+$auth_twitter_card     = 'summary';
 require __DIR__ . '/assets/php/header.php';
 
 echo auth_render_forgot_password_page([

@@ -11,6 +11,10 @@ $notice = consume_auth_notice();
 
 $auth_page_title       = 'Create Account - Dameosai';
 $auth_page_description = 'Create your unified Dameosai account.';
+$auth_robots           = 'noindex, nofollow';
+$auth_canonical_url    = auth_base_url('signup');
+$auth_og_type          = 'website';
+$auth_twitter_card     = 'summary';
 require __DIR__ . '/assets/php/header.php';
 
 echo auth_render_signup_page([
