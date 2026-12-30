@@ -44,7 +44,7 @@ $page = [
     'activated' => ['title' => 'Your account is ready', 'message' => 'Your email has been verified and your Dameosai account is now active.', 'icon' => '✓', 'tone' => 'success'],
     'already_active' => ['title' => 'Already activated', 'message' => 'This account has already been activated. You can sign in whenever you are ready.', 'icon' => '✓', 'tone' => 'success'],
     'invalid' => ['title' => 'Link expired or invalid', 'message' => 'This activation link is invalid or has expired. Activation links are valid for 24 hours. Please request a new link by contacting support.', 'icon' => '!', 'tone' => 'error'],
-    'error' => ['title' => 'We could not activate your account', 'message' => 'A temporary server issue prevented activation. Please try again shortly or contact support.', 'icon' => '!', 'tone' => 'error'],
+    'error' => ['title' => 'We could not activate your account', 'message' => dameos_error_message('service_unavailable'), 'icon' => '!', 'tone' => 'error'],
 ][$state];
 $is_success = $page['tone'] === 'success';
 $favicon_path = (string)get_setting('favicon_path', '');

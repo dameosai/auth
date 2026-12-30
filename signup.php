@@ -23,11 +23,11 @@ $registration_failure_logged = false;
 // Handle signup form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
-        $error_message = "Security token validation failed. Please refresh and try again.";
+        $error_message = dameos_error_message('csrf_invalid');
         log_auth_event('User Registration Failed', ['Stage' => 'CSRF validation', 'Reason' => 'Invalid CSRF token']);
         $registration_failure_logged = true;
     } elseif (!verify_recaptcha('signup')) {
-        $error_message = "reCAPTCHA verification failed. Please verify you are not a robot.";
+        $error_message = dameos_error_message('recaptcha_failed');
         log_auth_event('User Registration Failed', [
             'Stage' => 'reCAPTCHA validation',
             'Reason' => 'Verification failed',
@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif (strlen($password) > 72) {
             $error_message = "Password must be no longer than 72 bytes.";
         } elseif ($password !== $confirm_password) {
-            $error_message = "Passwords do not match.";
+            $error_message = dameos_error_message('password_mismatch');
         } else {
             // Check if email already exists
             $stmt = $pdo->prepare("SELECT id FROM users WHERE email = ?");
@@ -166,7 +166,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             'Username' => $name,
                         ], $e);
                         $registration_failure_logged = true;
-                        $error_message = "An error occurred during registration. Please try again later.";
+                        $error_message = dameos_error_message('generic_error');
                     } catch (Throwable $e) {
                         error_log('Signup activation email failed: ' . $e->getMessage());
                         log_auth_event($account_created ? 'Account Activation Email Delivery Failed' : 'User Registration Failed', [

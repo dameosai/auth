@@ -25,6 +25,13 @@ if (!function_exists('auth_render_signup_form')) {
 
         ob_start();
         ?>
+        <?php
+        $noticeType = (string) ($opts['notice_type'] ?? 'error');
+        $noticeMsg  = (string) ($opts['notice'] ?? ($opts['error'] ?? ''));
+        if ($noticeMsg !== '' && function_exists('dameos_render_notice')) {
+            echo dameos_render_notice($noticeType, $noticeMsg);
+        }
+        ?>
         <div class="flex items-center justify-center gap-2 mb-6" aria-hidden="true">
             <span id="indicator-step-1" class="h-1.5 w-8 rounded-full bg-[#062a3e] transition-all"></span>
             <span id="indicator-step-2" class="h-1.5 w-4 rounded-full bg-slate-200 transition-all"></span>

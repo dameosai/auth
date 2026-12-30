@@ -228,7 +228,7 @@ try {
 
             log_auth_event('Password Reset Completed', ['User ID' => (string)$reset['user_id']]);
             unset($_SESSION['pw_reset']);
-            $_SESSION['toast_message'] = 'Your password has been updated successfully. Please sign in.';
+            $_SESSION['toast_message'] = dameos_error_message('password_updated');
             $_SESSION['toast_type'] = 'success';
             header('Location: login', true, 303);
             exit;
@@ -237,7 +237,7 @@ try {
 } catch (Throwable $request_error) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     log_auth_event('Password Reset Processing Failed', ['Stage' => 'request processing'], $request_error);
-    $error_message = 'We could not process your password reset request right now. Please try again shortly.';
+    $error_message = dameos_error_message('service_unavailable');
 }
 
 $reset = $_SESSION['pw_reset'] ?? null;

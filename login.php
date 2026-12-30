@@ -124,7 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['mfa_csrf_token'],
                 $_SESSION['mfa_failed_attempts']
             );
-            $error_message = "Account is temporarily locked due to too many failed attempts. Please try again later.";
+            $error_message = dameos_error_message('rate_limited');
             log_auth_event('MFA Verification Failed', [
                 'User ID' => (string)$user['id'],
                 'Reason' => 'Account locked',
@@ -204,7 +204,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } else {
         if (!verify_recaptcha('login')) {
-            $error_message = "reCAPTCHA verification failed. Please verify you are not a robot.";
+            $error_message = dameos_error_message('recaptcha_failed');
             log_auth_event('User Login Failed', ['Stage' => 'reCAPTCHA validation', 'Reason' => 'Verification failed', 'Identity' => (string)($_POST['username'] ?? '')]);
         } else {
             $username = trim($_POST['username'] ?? '');
@@ -265,7 +265,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 }
                                 if (!$allow_inactive_login) {
                                     $allow_login = false;
-                                    $error_message = "Your account is not activated yet. Please check your email for the activation link.";
+                                    $error_message = dameos_error_message('account_inactive');
                                     log_auth_event('User Login Blocked', [
                                         'User ID' => (string)$user['id'],
                                         'Identity' => $username,

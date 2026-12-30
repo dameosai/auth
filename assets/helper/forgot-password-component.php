@@ -45,6 +45,13 @@ if (!function_exists('auth_render_forgot_password_form')) {
 
         ob_start();
         ?>
+        <?php
+        $noticeType = (string) ($opts['notice_type'] ?? 'error');
+        $noticeMsg  = (string) ($opts['notice'] ?? ($opts['error'] ?? ''));
+        if ($noticeMsg !== '' && function_exists('dameos_render_notice')) {
+            echo dameos_render_notice($noticeType, $noticeMsg);
+        }
+        ?>
         <form method="POST" action="<?php echo $esc($action); ?>" class="space-y-4" novalidate>
             <?php if ($csrf !== ''): ?>
                 <input type="hidden" name="csrf_token" value="<?php echo $esc($csrf); ?>">
