@@ -51,6 +51,44 @@ if (!function_exists('auth_social_providers')) {
     }
 }
 
+if (!function_exists('auth_social_is_configured')) {
+    function auth_social_is_configured(string $provider): bool
+    {
+        return function_exists('dameos_oauth_is_configured')
+            ? dameos_oauth_is_configured($provider)
+            : false;
+    }
+}
+
+if (!function_exists('auth_social_configured_providers')) {
+    /** @return array<int, string> */
+    function auth_social_configured_providers(): array
+    {
+        return function_exists('dameos_oauth_configured_providers')
+            ? dameos_oauth_configured_providers()
+            : [];
+    }
+}
+
+if (!function_exists('auth_social_credentials')) {
+    /**
+     * @return array{provider: string, client_id: string, client_secret: string, redirect_uri: string, tenant: string}
+     */
+    function auth_social_credentials(string $provider): array
+    {
+        if (function_exists('dameos_oauth_get_credentials')) {
+            return dameos_oauth_get_credentials($provider);
+        }
+        return [
+            'provider'      => strtolower(trim($provider)),
+            'client_id'     => '',
+            'client_secret' => '',
+            'redirect_uri'  => '',
+            'tenant'        => 'common',
+        ];
+    }
+}
+
 if (!function_exists('auth_render_social_button')) {
     /**
      * @param array<string, mixed> $opts

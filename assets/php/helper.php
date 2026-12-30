@@ -18,6 +18,21 @@ if (is_file($countriesModule)) {
     require_once $countriesModule;
 }
 
+$socialOauthModule = $compRoot . DIRECTORY_SEPARATOR . 'helper' . DIRECTORY_SEPARATOR . 'social-oauth.php';
+if (is_file($socialOauthModule)) {
+    require_once $socialOauthModule;
+}
+
+$recaptchaOauthModule = $compRoot . DIRECTORY_SEPARATOR . 'helper' . DIRECTORY_SEPARATOR . 'recaptcha-oauth.php';
+if (is_file($recaptchaOauthModule)) {
+    require_once $recaptchaOauthModule;
+}
+
+$authRecaptchaHelper = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'helper' . DIRECTORY_SEPARATOR . 'recaptcha.php';
+if (is_file($authRecaptchaHelper)) {
+    require_once $authRecaptchaHelper;
+}
+
 /* ============================================================
  * 2. Environment-Driven Auth & Site URLs (No Demo Data)
  * ============================================================ */
