@@ -780,7 +780,50 @@ a {
 }
 
 /* ============================================================
- * 8. Responsive Breakpoints & Reduced Motion
+ * 8. Activation Status Icon & Centered Card Layout
+ * ============================================================ */
+.auth-center {
+    text-align: center;
+}
+
+.auth-center .auth-brand-badge {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.auth-status-icon {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.auth-status-info {
+    background-color: var(--brand-50);
+    color: var(--brand-600);
+}
+
+.auth-status-success {
+    background-color: #ecfdf5;
+    color: #059669;
+}
+
+.auth-status-danger {
+    background-color: #fff1f2;
+    color: #e11d48;
+}
+
+.auth-btn-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ============================================================
+ * 9. Responsive Breakpoints & Reduced Motion
  * ============================================================ */
 @media (min-width: 960px) {
     .auth-body {

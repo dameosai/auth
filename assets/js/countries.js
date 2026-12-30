@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const dialText = picker.querySelector('[data-country-dial]');
         const isoInput = document.getElementById('signup-country-iso');
         const dialInput = document.getElementById('signup-country-code');
+        const phoneInput = picker.querySelector('.auth-phone-input');
         const options = Array.from(picker.querySelectorAll('.auth-country-option'));
 
         if (!trigger || !menu) return;
@@ -40,10 +41,12 @@ document.addEventListener('DOMContentLoaded', () => {
             opt.addEventListener('click', () => {
                 const iso = (opt.dataset.iso || '').toUpperCase();
                 const dial = opt.dataset.dial || '';
+                const placeholder = opt.dataset.placeholder || '123 456 7890';
                 if (flagImg && iso) flagImg.src = `https://flagcdn.com/w40/${iso.toLowerCase()}.png`;
                 if (dialText) dialText.textContent = dial;
                 if (isoInput) isoInput.value = iso;
                 if (dialInput) dialInput.value = dial;
+                if (phoneInput) phoneInput.placeholder = placeholder;
 
                 options.forEach((o) => {
                     const selected = o === opt;
