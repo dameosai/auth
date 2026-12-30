@@ -40,7 +40,7 @@ if (!function_exists('auth_render_login_component')) {
 
                     <form id="login-form" class="auth-form" method="POST" action="<?php echo $esc($action); ?>" novalidate>
                         <div class="auth-field">
-                            <label for="login-email" class="auth-label">Email</label>
+                            <label for="login-email" class="auth-label">Username or Email</label>
                             <div class="auth-input-wrap">
                                 <span class="auth-input-icon" aria-hidden="true">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -49,11 +49,11 @@ if (!function_exists('auth_render_login_component')) {
                                     </svg>
                                 </span>
                                 <input
-                                    type="email"
+                                    type="text"
                                     id="login-email"
                                     name="email"
                                     class="auth-input"
-                                    placeholder="you@example.com"
+                                    placeholder="Enter your username or email"
                                     autocomplete="username"
                                     required
                                 />
