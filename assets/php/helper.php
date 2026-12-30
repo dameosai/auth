@@ -10,7 +10,7 @@ $authCentralRoot = is_file($liveRoot . '/.env') ? $liveRoot : dirname(__DIR__, 3
 $componentsRoot = $authCentralRoot . DIRECTORY_SEPARATOR . 'components';
 require_once $componentsRoot . DIRECTORY_SEPARATOR . 'db' . DIRECTORY_SEPARATOR . 'db.php';
 
-foreach (['argon2id.php', 'jwt.php', 'smtp.php', 'whatsapp-otp.php'] as $moduleFile) {
+foreach (['argon2id.php', 'jwt.php', 'smtp.php', 'whatsapp-otp.php', 'error-message.php'] as $moduleFile) {
     $modulePath = $componentsRoot . DIRECTORY_SEPARATOR . 'components' . DIRECTORY_SEPARATOR . $moduleFile;
     if (is_file($modulePath)) {
         require_once $modulePath;
@@ -141,6 +141,9 @@ if (!function_exists('consume_auth_notice')) {
      */
     function consume_auth_notice(): ?array
     {
+        if (function_exists('dameos_flash_consume')) {
+            return dameos_flash_consume();
+        }
         if (empty($_SESSION['toast_message'])) {
             return null;
         }
