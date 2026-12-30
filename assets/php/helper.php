@@ -2,35 +2,19 @@
 declare(strict_types=1);
 
 /* ============================================================
- * 1. Live Root & Centralized Components Path
+ * 1. Live Root & Centralized Config Hub (components/db/config.php)
+ *    Loads db.php, .env, all components/* & helper/* modules.
  * ============================================================ */
+if (!defined('DAMEOS_PORTAL')) {
+    define('DAMEOS_PORTAL', 'auth');
+}
+
 $liveRoot    = '/home/sites/31a/f/ff536b85a5';
 $centralRoot = is_file($liveRoot . '/.env') ? $liveRoot : dirname(__DIR__, 3);
-$compRoot    = $centralRoot . DIRECTORY_SEPARATOR . 'components';
+$centralCfg  = $centralRoot . DIRECTORY_SEPARATOR . 'components' . DIRECTORY_SEPARATOR . 'db' . DIRECTORY_SEPARATOR . 'config.php';
 
-$dbModule = $compRoot . DIRECTORY_SEPARATOR . 'db' . DIRECTORY_SEPARATOR . 'db.php';
-if (is_file($dbModule)) {
-    require_once $dbModule;
-}
-
-$countriesModule = $compRoot . DIRECTORY_SEPARATOR . 'components' . DIRECTORY_SEPARATOR . 'countries.php';
-if (is_file($countriesModule)) {
-    require_once $countriesModule;
-}
-
-$errorMessageModule = $compRoot . DIRECTORY_SEPARATOR . 'components' . DIRECTORY_SEPARATOR . 'error-message.php';
-if (is_file($errorMessageModule)) {
-    require_once $errorMessageModule;
-}
-
-$socialOauthModule = $compRoot . DIRECTORY_SEPARATOR . 'helper' . DIRECTORY_SEPARATOR . 'social-oauth.php';
-if (is_file($socialOauthModule)) {
-    require_once $socialOauthModule;
-}
-
-$recaptchaOauthModule = $compRoot . DIRECTORY_SEPARATOR . 'helper' . DIRECTORY_SEPARATOR . 'recaptcha-oauth.php';
-if (is_file($recaptchaOauthModule)) {
-    require_once $recaptchaOauthModule;
+if (is_file($centralCfg)) {
+    require_once $centralCfg;
 }
 
 $authRecaptchaHelper = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'helper' . DIRECTORY_SEPARATOR . 'recaptcha.php';
@@ -39,14 +23,12 @@ if (is_file($authRecaptchaHelper)) {
 }
 
 /* ============================================================
- * 2. Environment-Driven Auth & Site URLs (No Demo Data)
+ * 2. Environment-Driven Auth & Site URLs + DB Settings (No Demo Data)
  * ============================================================ */
-if (function_exists('dameos_load_env') && is_file($centralRoot . '/.env')) {
-    dameos_load_env();
-}
-
-$auth_url = function_exists('dameos_env') ? rtrim(trim((string) (dameos_env('AUTH_SITE_URL', '') ?? '')), '/') : '';
-$site_url = function_exists('dameos_env') ? rtrim(trim((string) (dameos_env('SITE_URL', '') ?? '')), '/') : '';
+$auth_settings = function_exists('dameos_load_site_settings') ? dameos_load_site_settings() : [];
+$auth_urls     = function_exists('dameos_portal_urls') ? dameos_portal_urls() : [];
+$auth_url      = rtrim((string) ($auth_urls['auth'] ?? ''), '/');
+$site_url      = rtrim((string) ($auth_urls['site'] ?? ''), '/');
 
 if (!function_exists('auth_base_url')) {
     function auth_base_url(string $path = ''): string
