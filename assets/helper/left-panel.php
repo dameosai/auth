@@ -12,7 +12,7 @@ if (!function_exists('auth_render_left_panel')) {
     {
         $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 
-        $bgTitle   = $opts['bg_title'] ?? 'SMART AI';
+        $bgTitle   = $opts['bg_title'] ?? 'SMART LOGIN';
         $bgSub     = $opts['bg_sub'] ?? 'ASSISTANCE';
         $heading   = $opts['heading'] ?? 'Intelligent AI Assistance';
         $subtitle  = $opts['subtitle'] ?? 'Experience smarter conversations with AI-powered responses, personalized insights & seamless productivity across every interaction.';
