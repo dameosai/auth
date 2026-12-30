@@ -1,0 +1,24 @@
+<?php
+declare(strict_types=1);
+
+/* ============================================================
+ * Dameosai Auth - Sign Up Page
+ * ============================================================ */
+$auth_page_title       = 'Create Account - Dameosai';
+$auth_page_description = 'Create your unified Dameosai account.';
+$auth_robots           = 'noindex, nofollow';
+
+require_once __DIR__ . '/assets/helper/left-panel.php';
+require_once __DIR__ . '/assets/helper/signup-component.php';
+require __DIR__ . '/assets/php/header.php';
+?>
+<main class="auth-shell">
+    <?php echo auth_render_left_panel([
+        'bg_title' => 'CREATE',
+        'bg_sub'   => 'ACCOUNT',
+        'heading'  => 'Start with Dameosai',
+        'subtitle' => 'One secure account to access Dameosai, LMS, PMS, HRMS & Support seamlessly.',
+    ]); ?>
+    <?php echo auth_render_signup_component(); ?>
+</main>
+<?php require __DIR__ . '/assets/php/footer.php'; ?>

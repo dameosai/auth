@@ -491,7 +491,215 @@ a {
 }
 
 /* ============================================================
- * 6. Responsive Breakpoints & Reduced Motion
+ * 6. Multi-Step Signup Bars, Actions & Country Phone Picker
+ * ============================================================ */
+.auth-progress {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.auth-progress-bar {
+    height: 5px;
+    border-radius: var(--radius-pill);
+    background-color: var(--border);
+    transition: background-color 0.2s ease;
+}
+
+.auth-progress-bar.is-active {
+    background-color: var(--brand-600);
+}
+
+.auth-form-error {
+    margin-bottom: 14px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid #fecdd3;
+    background-color: #fff1f2;
+    color: #be123c;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.82rem;
+    line-height: 1.45;
+}
+
+.auth-step {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.auth-step[hidden] {
+    display: none;
+}
+
+.auth-step-actions {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 10px;
+}
+
+.auth-btn-secondary {
+    height: 48px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background-color: var(--surface);
+    color: var(--ink-800);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.auth-btn-secondary:hover {
+    border-color: var(--brand-600);
+    background-color: var(--brand-50);
+}
+
+.auth-phone-group {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    height: 48px;
+    border-radius: var(--radius-input);
+    border: 1px solid var(--border);
+    background-color: var(--surface);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.auth-phone-group:focus-within {
+    border-color: var(--brand-600);
+    box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.14);
+}
+
+.auth-country-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 10px 0 12px;
+    border: 0;
+    border-right: 1px solid var(--border);
+    background: transparent;
+    color: var(--ink-950);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    border-radius: var(--radius-input) 0 0 var(--radius-input);
+}
+
+.auth-country-btn:hover {
+    background-color: var(--brand-50);
+}
+
+.auth-flag-img {
+    width: 20px;
+    height: 14px;
+    border-radius: 2px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.auth-phone-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    padding: 0 14px;
+    color: var(--ink-950);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+}
+
+.auth-phone-input::placeholder {
+    color: var(--ink-500);
+    opacity: 0.85;
+}
+
+.auth-country-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 6px);
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.18);
+    padding: 8px;
+    z-index: 40;
+}
+
+.auth-country-menu[hidden] {
+    display: none;
+}
+
+.auth-country-search {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    margin-bottom: 6px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background-color: var(--surface-muted);
+    color: var(--ink-950);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.84rem;
+    outline: none;
+}
+
+.auth-country-search:focus {
+    border-color: var(--brand-600);
+    background-color: var(--surface);
+}
+
+.auth-country-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.auth-country-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.84rem;
+    color: var(--ink-950);
+}
+
+.auth-country-option[hidden] {
+    display: none;
+}
+
+.auth-country-option:hover,
+.auth-country-option.is-selected {
+    background-color: var(--brand-50);
+}
+
+.auth-country-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.auth-country-code-muted {
+    color: var(--ink-500);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* ============================================================
+ * 7. Responsive Breakpoints & Reduced Motion
  * ============================================================ */
 @media (min-width: 960px) {
     .auth-body {
