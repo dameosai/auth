@@ -21,4 +21,7 @@ require __DIR__ . '/assets/php/header.php';
     ]); ?>
     <?php echo auth_render_signup_component(); ?>
 </main>
-<?php require __DIR__ . '/assets/php/footer.php'; ?>
+<?php
+$auth_load_countries = true;
+require __DIR__ . '/assets/php/footer.php';
+?>
