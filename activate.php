@@ -1,75 +1,46 @@
 <?php
-/** Dameosai - Account Activation */
+declare(strict_types=1);
+
+/* ============================================================
+ * Dameosai Auth - Account Activation Page (Static Clean Shell)
+ * ============================================================ */
 require_once __DIR__ . '/assets/php/helper.php';
+require_once __DIR__ . '/assets/helper/activate-component.php';
 
-$token = trim((string)($_GET['token'] ?? ''));
-$state = 'invalid';
-$user = null;
+$state = (string) ($_GET['state'] ?? 'invalid');
+$views = [
+    'activated' => [
+        'title'   => 'Account activated',
+        'message' => 'Your email has been verified. You can now sign in to your Dameosai account.',
+        'icon'    => '✓',
+        'success' => true,
+    ],
+    'already_active' => [
+        'title'   => 'Account already active',
+        'message' => 'Your account is already verified and ready to use.',
+        'icon'    => '✓',
+        'success' => true,
+    ],
+    'invalid' => [
+        'title'   => 'Activation link unavailable',
+        'message' => 'This verification link is invalid or has expired.',
+        'icon'    => '!',
+        'success' => false,
+    ],
+    'error' => [
+        'title'   => 'Verification unavailable',
+        'message' => function_exists('dameos_error_message') ? dameos_error_message('service_unavailable') : 'This service is temporarily unavailable. Please try again shortly.',
+        'icon'    => '!',
+        'success' => false,
+    ],
+];
+$page = $views[$state] ?? $views['invalid'];
 
-if ($token !== '' && strlen($token) === 64 && ctype_xdigit($token)) {
-    try {
-        $stmt = $pdo->prepare("SELECT id, name, email, role, status FROM users WHERE activation_token = ? AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR) LIMIT 1");
-        $stmt->execute([$token]);
-        $user = $stmt->fetch();
-
-        if ($user && strtolower((string)$user['status']) === 'active') {
-            $state = 'already_active';
-            log_auth_event('Account Activation Link Reopened', ['User ID' => (string)$user['id'], 'Result' => 'already active']);
-        } elseif ($user) {
-            $activate = $pdo->prepare("UPDATE users SET status = 'active', activation_token = NULL WHERE id = ? AND activation_token = ? AND status <> 'active' AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)");
-            $activate->execute([$user['id'], $token]);
-            if ($activate->rowCount() === 1) {
-                $state = 'activated';
-                log_auth_event('User Account Activated', ['User ID' => (string)$user['id'], 'Email' => (string)$user['email'], 'Role' => (string)$user['role']]);
-            } else {
-                $check = $pdo->prepare('SELECT status FROM users WHERE id = ? LIMIT 1');
-                $check->execute([$user['id']]);
-                $state = strtolower((string)$check->fetchColumn()) === 'active' ? 'already_active' : 'invalid';
-            }
-        } else {
-            // Expired activation tokens are made unusable when they are next visited.
-            $expire = $pdo->prepare("UPDATE users SET activation_token = NULL WHERE activation_token = ? AND created_at < DATE_SUB(NOW(), INTERVAL 24 HOUR)");
-            $expire->execute([$token]);
-            log_auth_event('Account Activation Rejected', ['Reason' => 'Invalid or expired activation token']);
-        }
-    } catch (Throwable $e) {
-        $state = 'error';
-        log_auth_event('Account Activation Failed', ['Stage' => 'token validation or activation'], $e);
-    }
-} else {
-    log_auth_event('Account Activation Rejected', ['Reason' => $token === '' ? 'Missing activation token' : 'Malformed activation token']);
-}
-
-$page = [
-    'activated' => ['title' => 'Your account is ready', 'message' => 'Your email has been verified and your Dameosai account is now active.', 'icon' => '✓', 'tone' => 'success'],
-    'already_active' => ['title' => 'Already activated', 'message' => 'This account has already been activated. You can sign in whenever you are ready.', 'icon' => '✓', 'tone' => 'success'],
-    'invalid' => ['title' => 'Link expired or invalid', 'message' => 'This activation link is invalid or has expired. Activation links are valid for 24 hours. Please request a new link by contacting support.', 'icon' => '!', 'tone' => 'error'],
-    'error' => ['title' => 'We could not activate your account', 'message' => dameos_error_message('service_unavailable'), 'icon' => '!', 'tone' => 'error'],
-][$state];
-$is_success = $page['tone'] === 'success';
-$favicon_path = (string)get_setting('favicon_path', '');
 $auth_page_title       = $page['title'] . ' - Dameosai';
-$auth_page_description = 'Dameosai Account Verification';
-$auth_robots           = 'noindex, nofollow';
-$auth_favicon          = $favicon_path;
-$auth_body_class       = 'min-h-screen bg-[#f5f7fb] text-[#0a0a0a] flex items-center justify-center p-5';
-$auth_extra_head       = '<style>html,body{font-family:\'Sreda\',Arial,sans-serif}.activation-card{width:min(100%,540px);border:1px solid #e2e8f0;border-radius:24px;background:#fff;box-shadow:0 24px 70px rgba(15,35,75,.12)}.activation-mark{background:' . ($is_success ? '#eaf2ff' : '#fff1f2') . ';color:' . ($is_success ? '#0066ff' : '#be123c') . '}</style>';
+$auth_page_description = 'Dameosai account verification.';
 require __DIR__ . '/assets/php/header.php';
-?>
-    <main class="activation-card p-7 sm:p-10 text-center">
-        <a href="../" class="inline-flex items-center justify-center mb-8" aria-label="Dameosai home"><?php echo auth_email_logo_html(); ?></a>
-        <div class="activation-mark mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full text-2xl font-bold" aria-hidden="true"><?php echo h($page['icon']); ?></div>
-        <p class="mb-2 text-xs font-semibold uppercase tracking-[.16em] text-[#0066ff]">Account verification</p>
-        <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0a0a0a]"><?php echo h($page['title']); ?></h1>
-        <p class="mx-auto mt-4 max-w-md text-sm leading-6 text-slate-600"><?php echo h($page['message']); ?></p>
-        <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <?php if ($is_success): ?>
-                <a href="login" class="rounded-full bg-[#0066ff] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#0052cc]">Sign in</a>
-            <?php else: ?>
-                <a href="../contact" class="rounded-full bg-[#0066ff] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#0052cc]">Contact support</a>
-            <?php endif; ?>
-            <a href="../" class="rounded-full border border-slate-200 px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-[#0066ff] hover:text-[#0066ff]">Back to home</a>
-        </div>
-        <p class="mt-8 text-xs text-slate-400">© <?php echo date('Y'); ?> Dameosai</p>
-    </main>
-<?php $auth_load_js = false; require __DIR__ . '/assets/php/footer.php'; ?>
+
+echo auth_render_activate_page($page);
+
+$auth_load_js = false;
+require __DIR__ . '/assets/php/footer.php';

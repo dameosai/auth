@@ -2,13 +2,16 @@
 declare(strict_types=1);
 
 /* ============================================================
- * 1. Centralized Root and Component Bootstrap
+ * 1. Centralized Root and Component Loader
  * ============================================================ */
 $liveRoot = '/home/sites/31a/f/ff536b85a5';
 $authCentralRoot = is_file($liveRoot . '/.env') ? $liveRoot : dirname(__DIR__, 3);
+$componentsRoot  = $authCentralRoot . DIRECTORY_SEPARATOR . 'components';
 
-$componentsRoot = $authCentralRoot . DIRECTORY_SEPARATOR . 'components';
-require_once $componentsRoot . DIRECTORY_SEPARATOR . 'db' . DIRECTORY_SEPARATOR . 'db.php';
+$dbFile = $componentsRoot . DIRECTORY_SEPARATOR . 'db' . DIRECTORY_SEPARATOR . 'db.php';
+if (is_file($dbFile)) {
+    require_once $dbFile;
+}
 
 foreach (['argon2id.php', 'jwt.php', 'smtp.php', 'whatsapp-otp.php', 'error-message.php'] as $moduleFile) {
     $modulePath = $componentsRoot . DIRECTORY_SEPARATOR . 'components' . DIRECTORY_SEPARATOR . $moduleFile;
@@ -25,15 +28,14 @@ if (is_file($oauthHelperPath)) {
 /* ============================================================
  * 2. Environment-Driven Base URLs (No Hardcoded Domains)
  * ============================================================ */
-dameos_load_env();
-
-$auth_base_url = rtrim(trim((string) (dameos_env('AUTH_SITE_URL', '') ?? '')), '/');
-$site_base_url = rtrim(trim((string) (dameos_env('SITE_URL', '') ?? '')), '/');
+if (function_exists('dameos_load_env') && is_file($authCentralRoot . '/.env')) {
+    dameos_load_env();
+}
 
 if (!function_exists('auth_base_url')) {
     function auth_base_url(string $path = ''): string
     {
-        $base = rtrim(trim((string) (dameos_env('AUTH_SITE_URL', '') ?? '')), '/');
+        $base  = function_exists('dameos_env') ? rtrim(trim((string) (dameos_env('AUTH_SITE_URL', '') ?? '')), '/') : '';
         $clean = ltrim($path, '/');
         if ($base === '') {
             return $clean === '' ? '/' : '/' . $clean;
@@ -45,7 +47,7 @@ if (!function_exists('auth_base_url')) {
 if (!function_exists('site_base_url')) {
     function site_base_url(string $path = ''): string
     {
-        $base = rtrim(trim((string) (dameos_env('SITE_URL', '') ?? '')), '/');
+        $base  = function_exists('dameos_env') ? rtrim(trim((string) (dameos_env('SITE_URL', '') ?? '')), '/') : '';
         $clean = ltrim($path, '/');
         if ($base === '') {
             return $clean === '' ? '/' : '/' . $clean;
@@ -57,7 +59,7 @@ if (!function_exists('site_base_url')) {
 if (!function_exists('admin_dashboard_url')) {
     function admin_dashboard_url(): string
     {
-        $adminBase = rtrim(trim((string) (dameos_env('ADMIN_SITE_URL', '') ?? '')), '/');
+        $adminBase = function_exists('dameos_env') ? rtrim(trim((string) (dameos_env('ADMIN_SITE_URL', '') ?? '')), '/') : '';
         return $adminBase !== '' ? $adminBase . '/dashboard' : site_base_url('admin/dashboard');
     }
 }
@@ -83,12 +85,13 @@ if (!function_exists('log_auth_event')) {
      */
     function log_auth_event(string $event, array $details = []): void
     {
-        $logDir = dameos_base_path() . DIRECTORY_SEPARATOR . 'logs';
+        $base   = function_exists('dameos_base_path') ? dameos_base_path() : dirname(__DIR__, 3);
+        $logDir = $base . DIRECTORY_SEPARATOR . 'logs';
         if (!is_dir($logDir)) {
             @mkdir($logDir, 0750, true);
         }
 
-        // Minor: Strip sensitive fields before writing auth audit logs.
+        // Minor: Strip sensitive fields before writing auth logs.
         foreach (['password', 'pass', 'token', 'otp', 'code', 'secret', 'jwt', 'hash'] as $blocked) {
             unset($details[$blocked], $details[ucfirst($blocked)]);
         }
@@ -96,7 +99,7 @@ if (!function_exists('log_auth_event')) {
         $entry = [
             'ts'         => gmdate('Y-m-d\TH:i:s\Z'),
             'level'      => strtolower((string) ($details['level'] ?? 'info')),
-            'request_id' => dameos_request_id(),
+            'request_id' => function_exists('dameos_request_id') ? dameos_request_id() : bin2hex(random_bytes(8)),
             'component'  => 'auth_helper',
             'event'      => $event,
             'details'    => $details,
@@ -110,24 +113,8 @@ if (!function_exists('log_auth_event')) {
 }
 
 /* ============================================================
- * 5. Legacy App Helpers Compatibility Layer
+ * 5. Minimal Shared Helpers (Zero Legacy DameosAI Coupling)
  * ============================================================ */
-$legacyCandidates = [
-    $authCentralRoot . DIRECTORY_SEPARATOR . 'public_html' . DIRECTORY_SEPARATOR . 'db' . DIRECTORY_SEPARATOR . 'config.php',
-    $authCentralRoot . DIRECTORY_SEPARATOR . 'dameosai' . DIRECTORY_SEPARATOR . 'db' . DIRECTORY_SEPARATOR . 'config.php',
-    $authCentralRoot . DIRECTORY_SEPARATOR . 'DameosAI' . DIRECTORY_SEPARATOR . 'db' . DIRECTORY_SEPARATOR . 'config.php',
-];
-foreach ($legacyCandidates as $legacyDbConfig) {
-    if (is_file($legacyDbConfig)) {
-        require_once $legacyDbConfig;
-        break;
-    }
-}
-
-if (!isset($pdo)) {
-    $pdo = db_auth();
-}
-
 if (!function_exists('h')) {
     function h(string $value): string
     {
@@ -144,14 +131,6 @@ if (!function_exists('consume_auth_notice')) {
         if (function_exists('dameos_flash_consume')) {
             return dameos_flash_consume();
         }
-        if (empty($_SESSION['toast_message'])) {
-            return null;
-        }
-        $notice = [
-            'type'    => (string) ($_SESSION['toast_type'] ?? 'info'),
-            'message' => (string) $_SESSION['toast_message'],
-        ];
-        unset($_SESSION['toast_message'], $_SESSION['toast_type']);
-        return $notice;
+        return null;
     }
 }
