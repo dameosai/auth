@@ -19,7 +19,26 @@ if (isset($_GET['logout']) && $_GET['logout'] === '1') {
     $_SESSION = [];
     if (ini_get('session.use_cookies')) {
         $p = session_get_cookie_params();
-        setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], (bool) $p['secure'], (bool) $p['httponly']);
+        setcookie(session_name(), '', [
+            'expires'  => time() - 42000,
+            'path'     => $p['path'] ?: '/',
+            'domain'   => $p['domain'] ?? '',
+            'secure'   => (bool) $p['secure'],
+            'httponly' => (bool) $p['httponly'],
+            'samesite' => 'Lax',
+        ]);
+    }
+    $jwtDomain = function_exists('dameos_session_cookie_domain') ? dameos_session_cookie_domain() : '';
+    $isHttps   = function_exists('dameos_is_https') ? dameos_is_https() : false;
+    foreach (['dameosai_jwt', 'dameosai_jwt_token', 'dameosai_lms_jwt'] as $cName) {
+        setcookie($cName, '', [
+            'expires'  => time() - 42000,
+            'path'     => '/',
+            'domain'   => $jwtDomain,
+            'secure'   => $isHttps,
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
     }
     @session_destroy();
     header('Location: login', true, 303);

@@ -6,10 +6,6 @@ declare(strict_types=1);
  * Supports all providers in assets/helper/social.php via
  * centralized components/helper/social-oauth.php
  * ============================================================ */
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_start();
-}
-
 require_once __DIR__ . '/assets/php/helper.php';
 require_once __DIR__ . '/assets/helper/social.php';
 
