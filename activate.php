@@ -5,8 +5,14 @@ declare(strict_types=1);
  * Dameosai Auth - Account Activation Page
  * States: ?state=confirm | active | expired
  * ============================================================ */
+require_once __DIR__ . '/assets/php/helper.php';
+
+// Handle account activation POST via centralized auth_activate_account() + PRG redirect
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-    header('Location: activate?state=active', true, 303);
+    $token = (string) ($_POST['token'] ?? ($_GET['token'] ?? ''));
+    $res   = auth_activate_account($token);
+    auth_flash($res['state'] === 'active' ? 'success' : 'error', auth_message($res['code']));
+    header('Location: activate?state=' . urlencode($res['state']), true, 303);
     exit;
 }
 

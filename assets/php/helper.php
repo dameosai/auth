@@ -151,6 +151,57 @@ if (!function_exists('auth_log')) {
     }
 }
 
+/* ============================================================
+ * 4b. Auth DB Action Wrappers (Calls components/db/helper.php)
+ * ============================================================ */
+if (!function_exists('auth_login_user')) {
+    /** @return array{ok: bool, code: string, user: array<string, mixed>|null} */
+    function auth_login_user(string $identifier, string $password): array
+    {
+        if (!function_exists('dameos_auth_verify_login')) {
+            return ['ok' => false, 'code' => 'service_unavailable', 'user' => null];
+        }
+        $res = dameos_auth_verify_login($identifier, $password);
+        if ($res['ok'] && is_array($res['user']) && function_exists('dameos_auth_create_session')) {
+            dameos_auth_create_session($res['user']);
+        }
+        return $res;
+    }
+}
+
+if (!function_exists('auth_register_user')) {
+    /**
+     * @param array<string, string> $data
+     * @return array{ok: bool, code: string, user_id: string, activation_token: string}
+     */
+    function auth_register_user(array $data): array
+    {
+        return function_exists('dameos_auth_register_user')
+            ? dameos_auth_register_user($data)
+            : ['ok' => false, 'code' => 'service_unavailable', 'user_id' => '', 'activation_token' => ''];
+    }
+}
+
+if (!function_exists('auth_reset_password')) {
+    /** @return array{ok: bool, code: string} */
+    function auth_reset_password(string $identifier, string $otp, string $newPassword, string $confirmPassword): array
+    {
+        return function_exists('dameos_auth_reset_password')
+            ? dameos_auth_reset_password($identifier, $otp, $newPassword, $confirmPassword)
+            : ['ok' => false, 'code' => 'service_unavailable'];
+    }
+}
+
+if (!function_exists('auth_activate_account')) {
+    /** @return array{state: string, code: string} */
+    function auth_activate_account(string $token): array
+    {
+        return function_exists('dameos_auth_activate_account')
+            ? dameos_auth_activate_account($token)
+            : ['state' => 'expired', 'code' => 'service_unavailable'];
+    }
+}
+
 if (!function_exists('auth_message')) {
     function auth_message(string $key, string $fallback = ''): string
     {

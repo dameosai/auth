@@ -4,9 +4,22 @@ declare(strict_types=1);
 /* ============================================================
  * Dameosai Auth - Sign Up Page
  * ============================================================ */
-// PRG: Redirect POST to GET so Back/Refresh never triggers resubmission warning
+require_once __DIR__ . '/assets/php/helper.php';
+
+// Handle signup POST via centralized auth_register_user() + PRG redirect
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-    header('Location: signup', true, 303);
+    $res = auth_register_user([
+        'first_name'       => (string) ($_POST['first_name'] ?? ''),
+        'last_name'        => (string) ($_POST['last_name'] ?? ''),
+        'username'         => (string) ($_POST['username'] ?? ''),
+        'email'            => (string) ($_POST['email'] ?? ''),
+        'phone'            => trim(((string) ($_POST['country_code'] ?? '')) . ' ' . ((string) ($_POST['phone'] ?? ''))),
+        'password'         => (string) ($_POST['password'] ?? ''),
+        'confirm_password' => (string) ($_POST['confirm_password'] ?? ''),
+    ]);
+
+    auth_flash($res['ok'] ? 'success' : 'error', auth_message($res['code']));
+    header('Location: ' . ($res['ok'] ? 'login' : 'signup'), true, 303);
     exit;
 }
 

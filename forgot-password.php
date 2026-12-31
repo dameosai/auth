@@ -4,9 +4,19 @@ declare(strict_types=1);
 /* ============================================================
  * Dameosai Auth - Forgot Password Page
  * ============================================================ */
-// PRG: Redirect POST to GET so Back/Refresh never triggers resubmission warning
+require_once __DIR__ . '/assets/php/helper.php';
+
+// Handle password reset POST via centralized auth_reset_password() + PRG redirect
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-    header('Location: forgot-password', true, 303);
+    $res = auth_reset_password(
+        (string) ($_POST['identifier'] ?? ''),
+        (string) ($_POST['otp'] ?? ''),
+        (string) ($_POST['password'] ?? ''),
+        (string) ($_POST['confirm_password'] ?? '')
+    );
+
+    auth_flash($res['ok'] ? 'success' : 'error', auth_message($res['code']));
+    header('Location: ' . ($res['ok'] ? 'login' : 'forgot-password'), true, 303);
     exit;
 }
 
