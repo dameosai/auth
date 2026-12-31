@@ -37,6 +37,7 @@ if ($creds['client_id'] === '' || $creds['client_secret'] === '' || $creds['redi
             'flow'     => $action,
         ]);
     }
+    auth_log('social-login', 'warning', 'provider_not_configured', 'Social login attempted without credentials.', ['provider' => $provider]);
     auth_flash('error', auth_message('provider_not_configured'));
     header('Location: ' . $returnTo, true, 302);
     exit;

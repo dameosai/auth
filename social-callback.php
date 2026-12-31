@@ -110,6 +110,7 @@ dameos_oauth_log('info', 'callback_succeeded', 'Social OAuth callback verified a
     'email_verified' => $profile['email_verified'],
 ]);
 
+auth_log('social-callback', 'info', 'callback_ok', 'Social OAuth callback verified.', ['provider' => $profile['provider'], 'flow' => $action]);
 auth_flash('success', auth_message('oauth_ok'));
 header('Location: ' . $returnTo, true, 302);
 exit;

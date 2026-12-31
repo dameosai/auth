@@ -136,6 +136,21 @@ if (!function_exists('h')) {
     }
 }
 
+if (!function_exists('auth_log')) {
+    /**
+     * Writes structured per-file logs to logs/auth-{file}.log
+     * (e.g. auth-login.log, auth-signup.log, auth-social-login.log).
+     *
+     * @param array<string, mixed> $context
+     */
+    function auth_log(string $file, string $level, string $event, string $message, array $context = []): void
+    {
+        if (function_exists('dameos_write_log')) {
+            dameos_write_log('auth-' . $file, $level, $event, $message, $context);
+        }
+    }
+}
+
 if (!function_exists('auth_message')) {
     function auth_message(string $key, string $fallback = ''): string
     {

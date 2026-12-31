@@ -33,6 +33,14 @@ if (!isset($rawMeta['keywords']) && isset($auth_page_keywords)) {
 
 $resolvedMeta = auth_page_meta($rawMeta);
 
+// Per-file structured request log (logs/auth-{page}.log)
+$authPageLogName = strtolower(basename((string) ($_SERVER['SCRIPT_NAME'] ?? 'index'), '.php'));
+if (function_exists('auth_log')) {
+    auth_log($authPageLogName, 'info', 'page_view', 'Auth page rendered.', [
+        'method' => (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'),
+    ]);
+}
+
 /* ------------------------------------------------------------
  * 3. Resolve Cache-Busted Stylesheet URL
  * ------------------------------------------------------------ */
