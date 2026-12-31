@@ -255,10 +255,17 @@ if (!function_exists('auth_asset_url')) {
 
 if (!function_exists('auth_logo_url')) {
     /**
-     * Resolves the brand logo URL from .env override or local assets/img/logo.*
+     * Resolves the brand logo URL strictly from DB settings (`logo_path`),
+     * then optional .env override, then local assets/img/logo.* file.
      */
     function auth_logo_url(): string
     {
+        global $auth_settings;
+        $dbLogo = is_array($auth_settings) ? trim((string) ($auth_settings['logo_path'] ?? '')) : '';
+        if ($dbLogo !== '') {
+            return preg_match('#^https?://#i', $dbLogo) === 1 ? $dbLogo : site_base_url($dbLogo);
+        }
+
         if (function_exists('dameos_env')) {
             foreach (['AUTH_LOGO_URL', 'SITE_LOGO_URL'] as $envKey) {
                 $override = trim((string) (dameos_env($envKey, '') ?? ''));
@@ -275,16 +282,23 @@ if (!function_exists('auth_logo_url')) {
             }
         }
 
-        return 'assets/img/logo.png';
+        return '';
     }
 }
 
 if (!function_exists('auth_favicon_url')) {
     /**
-     * Resolves the favicon URL from .env override, local assets/img/favicon.*, or logo fallback.
+     * Resolves the favicon URL strictly from DB settings (`favicon_path`),
+     * then optional .env override, then local assets/img/favicon.*, or logo.
      */
     function auth_favicon_url(): string
     {
+        global $auth_settings;
+        $dbFavicon = is_array($auth_settings) ? trim((string) ($auth_settings['favicon_path'] ?? '')) : '';
+        if ($dbFavicon !== '') {
+            return preg_match('#^https?://#i', $dbFavicon) === 1 ? $dbFavicon : site_base_url($dbFavicon);
+        }
+
         if (function_exists('dameos_env')) {
             foreach (['AUTH_FAVICON_URL', 'SITE_FAVICON_URL'] as $envKey) {
                 $override = trim((string) (dameos_env($envKey, '') ?? ''));
@@ -333,13 +347,19 @@ if (!function_exists('auth_render_logo')) {
             : auth_logo_url();
         $homeUrl  = isset($opts['home_url']) && trim($opts['home_url']) !== ''
             ? trim($opts['home_url'])
-            : '/';
+            : site_base_url();
         $alt      = isset($opts['alt']) && trim($opts['alt']) !== ''
             ? trim($opts['alt'])
             : $siteName;
         $imgClass = isset($opts['class']) && trim($opts['class']) !== ''
             ? trim($opts['class'])
             : 'auth-logo-img';
+
+        if ($logoUrl === '') {
+            return '<a href="' . h($homeUrl) . '" class="auth-brand-badge" aria-label="' . h($siteName . ' home') . '">'
+                . '<span class="auth-brand-text">' . h($siteName) . '</span>'
+                . '</a>';
+        }
 
         return '<a href="' . h($homeUrl) . '" class="auth-brand-badge" aria-label="' . h($siteName . ' home') . '">'
             . '<img src="' . h($logoUrl) . '" alt="' . h($alt) . '" class="' . h($imgClass) . '" decoding="async" />'
