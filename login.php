@@ -2,11 +2,31 @@
 declare(strict_types=1);
 
 /* ============================================================
- * Dameosai Auth - Login Page
+ * Dameosai Auth - Login Page (RBAC Post-Login Redirect + Logout)
  * ============================================================ */
 require_once __DIR__ . '/assets/php/helper.php';
 
-// Handle login POST via centralized auth_login_user() + PRG redirect
+// Handle logout cleanly (revoke DB session + clear cookie + PRG redirect)
+if (isset($_GET['logout']) && $_GET['logout'] === '1') {
+    $uid = (string) ($_SESSION['auth_user_id'] ?? ($_SESSION['user_id'] ?? ''));
+    if ($uid !== '' && function_exists('auth_db')) {
+        try {
+            auth_db()->prepare('DELETE FROM user_sessions WHERE user_id = ?')->execute([$uid]);
+        } catch (Throwable $e) {
+            // Best-effort cleanup
+        }
+    }
+    $_SESSION = [];
+    if (ini_get('session.use_cookies')) {
+        $p = session_get_cookie_params();
+        setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], (bool) $p['secure'], (bool) $p['httponly']);
+    }
+    @session_destroy();
+    header('Location: login', true, 303);
+    exit;
+}
+
+// Handle login POST via centralized auth_login_user() + RBAC PRG redirect
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $identifier = trim((string) ($_POST['email'] ?? ($_POST['identifier'] ?? '')));
     $password   = (string) ($_POST['password'] ?? '');
@@ -14,7 +34,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
     if ($res['ok'] && is_array($res['user'])) {
         $role = strtolower((string) ($res['user']['role'] ?? 'user'));
-        $dest = $role === 'admin' ? admin_dashboard_url() : site_base_url();
+        $dest = function_exists('dameos_rbac_redirect_url_for_role')
+            ? dameos_rbac_redirect_url_for_role($role)
+            : ($role === 'admin' ? admin_dashboard_url() : site_base_url());
         header('Location: ' . ($dest !== '' ? $dest : 'login'), true, 303);
         exit;
     }
