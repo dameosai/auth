@@ -50,10 +50,11 @@ if (isset($_GET['logout']) && $_GET['logout'] === '1') {
     exit;
 }
 
-// If already signed in on GET, redirect immediately by role (user -> SITE_URL, admin -> all/ADMIN_SITE_URL)
+// If already signed in on GET (via PHP session OR cross-subdomain JWT cookie), redirect immediately by role
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
-    $existingUid  = (string) ($_SESSION['auth_user_id'] ?? ($_SESSION['user_id'] ?? ''));
-    $existingRole = (string) ($_SESSION['auth_user_role'] ?? ($_SESSION['user_role'] ?? ''));
+    $existingUser = function_exists('dameos_sso_current_user') ? dameos_sso_current_user() : null;
+    $existingUid  = is_array($existingUser) ? (string) ($existingUser['id'] ?? '') : (string) ($_SESSION['auth_user_id'] ?? ($_SESSION['user_id'] ?? ''));
+    $existingRole = is_array($existingUser) ? (string) ($existingUser['role'] ?? '') : (string) ($_SESSION['auth_user_role'] ?? ($_SESSION['user_role'] ?? ''));
     if ($existingUid !== '' && $existingRole !== '') {
         unset($_SESSION['auth_pending_redirect']);
         $dest = auth_resolve_post_login_url($existingRole, $requestedRedirect);

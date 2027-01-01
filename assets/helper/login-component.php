@@ -40,6 +40,10 @@ if (!function_exists('auth_render_login_component')) {
                     <?php echo auth_render_js_notice('login-error'); ?>
 
                     <form id="login-form" class="auth-form" method="POST" action="<?php echo $esc($action); ?>" novalidate>
+                        <?php $pendingRedir = trim((string) ($opts['redirect'] ?? ($_GET['redirect'] ?? ($_SESSION['auth_pending_redirect'] ?? '')))); ?>
+                        <?php if ($pendingRedir !== ''): ?>
+                            <input type="hidden" name="redirect" value="<?php echo $esc($pendingRedir); ?>" />
+                        <?php endif; ?>
                         <div class="auth-field">
                             <label for="login-email" class="auth-label">Username or Email</label>
                             <div class="auth-input-wrap">
