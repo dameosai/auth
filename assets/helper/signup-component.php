@@ -16,8 +16,8 @@ if (!function_exists('auth_render_signup_component')) {
     {
         $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 
-        $action      = $opts['action'] ?? auth_base_url('signup');
-        $loginUrl    = $opts['login_url'] ?? auth_base_url('login');
+        $action      = $opts['action'] ?? '/signup';
+        $loginUrl    = $opts['login_url'] ?? '/login';
         $logoUrl     = $opts['logo_url'] ?? auth_logo_url();
         $title       = $opts['title'] ?? 'Create Account';
         $subtitle    = $opts['subtitle'] ?? 'Join Dameosai and access every workspace';
@@ -99,6 +99,7 @@ if (!function_exists('auth_render_signup_component')) {
                                     </span>
                                     <input type="text" id="signup-username" name="username" class="auth-input" placeholder="Choose a username" autocomplete="username" required />
                                 </div>
+                                <p id="signup-username-hint" class="auth-field-hint" aria-live="polite" hidden></p>
                             </div>
 
                             <div class="auth-field">
@@ -176,6 +177,7 @@ if (!function_exists('auth_render_signup_component')) {
                                         </ul>
                                     </div>
                                 </div>
+                                <p id="signup-phone-hint" class="auth-field-hint" aria-live="polite" hidden></p>
                             </div>
 
                             <div class="auth-field">
@@ -189,6 +191,7 @@ if (!function_exists('auth_render_signup_component')) {
                                     </span>
                                     <input type="email" id="signup-email" name="email" class="auth-input" placeholder="you@example.com" autocomplete="email" required />
                                 </div>
+                                <p id="signup-email-hint" class="auth-field-hint" aria-live="polite" hidden></p>
                             </div>
 
                             <div class="auth-step-actions">
@@ -214,6 +217,10 @@ if (!function_exists('auth_render_signup_component')) {
                                         <svg class="icon-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.1-5.9"/><path d="M9.9 4.2A10.4 10.4 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.2 3.2"/><path d="m2 2 20 20"/></svg>
                                     </button>
                                 </div>
+                                <div id="signup-password-meter" class="auth-pw-meter" hidden>
+                                    <span class="auth-pw-meter-bar" data-pw-bar></span>
+                                </div>
+                                <p id="signup-password-hint" class="auth-field-hint" aria-live="polite" hidden></p>
                             </div>
 
                             <div class="auth-field">
@@ -231,6 +238,7 @@ if (!function_exists('auth_render_signup_component')) {
                                         <svg class="icon-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.1-5.9"/><path d="M9.9 4.2A10.4 10.4 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.2 3.2"/><path d="m2 2 20 20"/></svg>
                                     </button>
                                 </div>
+                                <p id="signup-confirm-hint" class="auth-field-hint" aria-live="polite" hidden></p>
                             </div>
 
                             <div class="auth-step-actions">

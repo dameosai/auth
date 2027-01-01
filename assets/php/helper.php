@@ -271,13 +271,26 @@ if (!function_exists('auth_verify_reset_otp')) {
 if (!function_exists('auth_register_user')) {
     /**
      * @param array<string, string> $data
-     * @return array{ok: bool, code: string, user_id: string, activation_token: string}
+     * @return array{ok: bool, code: string, user_id: string, activation_token: string, email_sent?: bool, masked_email?: string}
      */
     function auth_register_user(array $data): array
     {
         return function_exists('dameos_auth_register_user')
             ? dameos_auth_register_user($data)
-            : ['ok' => false, 'code' => 'service_unavailable', 'user_id' => '', 'activation_token' => ''];
+            : ['ok' => false, 'code' => 'service_unavailable', 'user_id' => '', 'activation_token' => '', 'email_sent' => false, 'masked_email' => ''];
+    }
+}
+
+if (!function_exists('auth_check_availability')) {
+    /**
+     * @return array{ok: bool, valid: bool, available: bool, message: string}
+     */
+    function auth_check_availability(string $field, string $value): array
+    {
+        if (!function_exists('dameos_auth_check_availability')) {
+            return ['ok' => false, 'valid' => false, 'available' => false, 'message' => auth_message('service_unavailable')];
+        }
+        return dameos_auth_check_availability($field, $value);
     }
 }
 

@@ -112,11 +112,216 @@ document.addEventListener('DOMContentLoaded', () => {
         showStep(0);
     };
 
-    // Multi-step signup validation
+    // Multi-step signup validation + live DB availability (username, phone, email) & password strength
     const signupForm = document.getElementById('signup-form');
     if (signupForm) {
         const errorBox = document.getElementById('signup-error');
-        initStepWizard(signupForm, 'data-signup-step', errorBox, (idx) => {
+        const signupEndpoint = signupForm.getAttribute('action') || '/signup';
+
+        const usernameInput = document.getElementById('signup-username');
+        const phoneInput = document.getElementById('signup-phone');
+        const countryCodeInput = document.getElementById('signup-country-code');
+        const emailInput = document.getElementById('signup-email');
+        const passInput = document.getElementById('signup-password');
+        const confirmInput = document.getElementById('signup-confirm');
+        const phoneGroup = signupForm.querySelector('[data-phone-picker]');
+
+        const usernameHint = document.getElementById('signup-username-hint');
+        const phoneHint = document.getElementById('signup-phone-hint');
+        const emailHint = document.getElementById('signup-email-hint');
+        const passHint = document.getElementById('signup-password-hint');
+        const passMeter = document.getElementById('signup-password-meter');
+        const passBar = passMeter?.querySelector('[data-pw-bar]');
+        const confirmHint = document.getElementById('signup-confirm-hint');
+
+        const fieldState = {
+            username: { value: '', checked: false, available: false, message: '' },
+            phone: { value: '', checked: false, available: false, message: '' },
+            email: { value: '', checked: false, available: false, message: '' },
+        };
+        const timers = {};
+        const reqSeq = { username: 0, phone: 0, email: 0 };
+
+        const setFieldHint = (hintEl, targetEl, state, msg) => {
+            if (targetEl) {
+                targetEl.classList.toggle('is-valid', state === 'ok');
+                targetEl.classList.toggle('is-invalid', state === 'error');
+            }
+            if (!hintEl) return;
+            if (!msg) {
+                hintEl.hidden = true;
+                hintEl.textContent = '';
+                hintEl.className = 'auth-field-hint';
+                return;
+            }
+            const prefix = state === 'ok' ? '✓ ' : (state === 'error' ? '✕ ' : '');
+            hintEl.textContent = prefix + msg;
+            hintEl.className = `auth-field-hint is-${state}`;
+            hintEl.hidden = false;
+        };
+
+        const checkAvailability = async (field, rawValue, hintEl, targetEl) => {
+            const val = rawValue.trim();
+            if (!val) {
+                fieldState[field] = { value: '', checked: false, available: false, message: '' };
+                setFieldHint(hintEl, targetEl, 'checking', '');
+                return false;
+            }
+
+            // Local format gate before hitting DB
+            if (field === 'username' && !/^[A-Za-z0-9][A-Za-z0-9._-]{2,29}$/.test(val)) {
+                const msg = 'Username must be 3-30 characters (letters, numbers, dots, underscores, or hyphens).';
+                fieldState[field] = { value: val, checked: true, available: false, message: msg };
+                setFieldHint(hintEl, targetEl, 'error', msg);
+                return false;
+            }
+            if (field === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+                const msg = 'Please enter a valid email address.';
+                fieldState[field] = { value: val, checked: true, available: false, message: msg };
+                setFieldHint(hintEl, targetEl, 'error', msg);
+                return false;
+            }
+            if (field === 'phone') {
+                const digits = val.replace(/\D+/g, '');
+                if (digits.length < 7) {
+                    const msg = 'Please enter a valid phone number.';
+                    fieldState[field] = { value: val, checked: true, available: false, message: msg };
+                    setFieldHint(hintEl, targetEl, 'error', msg);
+                    return false;
+                }
+            }
+
+            const seq = ++reqSeq[field];
+            setFieldHint(hintEl, targetEl, 'checking', 'Checking availability...');
+
+            try {
+                const fd = new FormData();
+                fd.append('action', 'check_availability');
+                fd.append('field', field);
+                fd.append('value', val);
+
+                const res = await fetch(signupEndpoint, {
+                    method: 'POST',
+                    body: fd,
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin',
+                });
+                let data = null;
+                try { data = await res.json(); } catch (_) { data = null; }
+
+                // Ignore stale out-of-order responses
+                if (seq !== reqSeq[field]) return fieldState[field].available;
+
+                if (res.ok && data && data.ok) {
+                    const avail = Boolean(data.available);
+                    const msg = data.message || (avail ? 'Available.' : 'Already taken.');
+                    fieldState[field] = { value: val, checked: true, available: avail, message: msg };
+                    setFieldHint(hintEl, targetEl, avail ? 'ok' : 'error', msg);
+                    return avail;
+                }
+
+                const failMsg = (data && data.message) ? data.message : 'Unable to check availability right now.';
+                fieldState[field] = { value: val, checked: false, available: false, message: failMsg };
+                setFieldHint(hintEl, targetEl, 'warn', failMsg);
+                return false;
+            } catch (_) {
+                if (seq !== reqSeq[field]) return fieldState[field].available;
+                fieldState[field] = { value: val, checked: false, available: false, message: 'Network error while checking availability.' };
+                setFieldHint(hintEl, targetEl, 'warn', 'Could not verify availability. Check your connection.');
+                return false;
+            }
+        };
+
+        const scheduleCheck = (field, getValue, hintEl, targetEl) => {
+            if (timers[field]) window.clearTimeout(timers[field]);
+            fieldState[field].checked = false;
+            const val = getValue().trim();
+            if (!val) {
+                setFieldHint(hintEl, targetEl, 'checking', '');
+                return;
+            }
+            timers[field] = window.setTimeout(() => {
+                checkAvailability(field, getValue(), hintEl, targetEl);
+            }, 350);
+        };
+
+        const getFullPhone = () => {
+            const dial = (countryCodeInput?.value || '').trim();
+            const local = (phoneInput?.value || '').replace(/\D+/g, '');
+            return local ? (dial + local) : '';
+        };
+
+        usernameInput?.addEventListener('input', () => {
+            scheduleCheck('username', () => usernameInput.value, usernameHint, usernameInput);
+        });
+        emailInput?.addEventListener('input', () => {
+            scheduleCheck('email', () => emailInput.value, emailHint, emailInput);
+        });
+        phoneInput?.addEventListener('input', () => {
+            scheduleCheck('phone', getFullPhone, phoneHint, phoneGroup);
+        });
+        signupForm.querySelectorAll('[data-country-list] .auth-country-option').forEach((opt) => {
+            opt.addEventListener('click', () => {
+                window.setTimeout(() => {
+                    if ((phoneInput?.value || '').replace(/\D+/g, '').length >= 6) {
+                        scheduleCheck('phone', getFullPhone, phoneHint, phoneGroup);
+                    }
+                }, 20);
+            });
+        });
+
+        const evaluatePassword = () => {
+            const pw = passInput?.value || '';
+            if (!pw) {
+                if (passMeter) passMeter.hidden = true;
+                setFieldHint(passHint, passInput, 'checking', '');
+                return false;
+            }
+            let score = 0;
+            if (pw.length >= 8) score += 1;
+            if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score += 1;
+            if (/\d/.test(pw)) score += 1;
+            if (/[^A-Za-z0-9]/.test(pw) || pw.length >= 12) score += 1;
+
+            const levels = [
+                { cls: 'is-weak', pct: 25, state: 'error', text: 'Weak password — use at least 8 characters with letters & numbers.' },
+                { cls: 'is-weak', pct: 30, state: pw.length < 8 ? 'error' : 'warn', text: pw.length < 8 ? 'Too short — at least 8 characters required.' : 'Weak password — add uppercase letters, numbers, or symbols.' },
+                { cls: 'is-fair', pct: 55, state: pw.length < 8 ? 'error' : 'warn', text: pw.length < 8 ? 'Too short — at least 8 characters required.' : 'Fair password — add numbers or symbols to make it stronger.' },
+                { cls: 'is-good', pct: 80, state: pw.length < 8 ? 'error' : 'ok', text: pw.length < 8 ? 'Too short — at least 8 characters required.' : 'Good password — meets security requirements.' },
+                { cls: 'is-strong', pct: 100, state: pw.length < 8 ? 'error' : 'ok', text: pw.length < 8 ? 'Too short — at least 8 characters required.' : 'Strong password.' },
+            ];
+            const info = levels[score] || levels[0];
+            if (passMeter && passBar) {
+                passMeter.hidden = false;
+                passBar.className = `auth-pw-meter-bar ${info.cls}`;
+                passBar.style.width = `${info.pct}%`;
+            }
+            setFieldHint(passHint, passInput, info.state, info.text);
+            return pw.length >= 8;
+        };
+
+        const evaluateConfirm = () => {
+            const pw = passInput?.value || '';
+            const cf = confirmInput?.value || '';
+            if (!cf) {
+                setFieldHint(confirmHint, confirmInput, 'checking', '');
+                return false;
+            }
+            if (pw === cf && pw.length >= 8) {
+                setFieldHint(confirmHint, confirmInput, 'ok', 'Passwords match.');
+                return true;
+            }
+            setFieldHint(confirmHint, confirmInput, 'error', pw !== cf ? 'Passwords do not match.' : 'Password must be at least 8 characters.');
+            return false;
+        };
+
+        passInput?.addEventListener('input', () => {
+            evaluatePassword();
+            if (confirmInput?.value) evaluateConfirm();
+        });
+        confirmInput?.addEventListener('input', evaluateConfirm);
+
+        initStepWizard(signupForm, 'data-signup-step', errorBox, async (idx, nextBtn) => {
             if (idx === 0) {
                 const first = document.getElementById('signup-first-name')?.value.trim() || '';
                 const last = document.getElementById('signup-last-name')?.value.trim() || '';
@@ -124,15 +329,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     showBoxError(errorBox, 'Please enter both your first and last name.');
                     return false;
                 }
-            } else if (idx === 1) {
-                const username = document.getElementById('signup-username')?.value.trim() || '';
-                const phone = (document.getElementById('signup-phone')?.value || '').replace(/\D+/g, '');
-                const email = document.getElementById('signup-email')?.value.trim() || '';
+                return true;
+            }
+            if (idx === 1) {
+                const username = usernameInput?.value.trim() || '';
+                const localPhone = (phoneInput?.value || '').replace(/\D+/g, '');
+                const fullPhone = getFullPhone();
+                const email = emailInput?.value.trim() || '';
+
                 if (!/^[A-Za-z0-9][A-Za-z0-9._-]{2,29}$/.test(username)) {
                     showBoxError(errorBox, 'Username must be 3-30 characters (letters, numbers, dots, underscores, or hyphens).');
                     return false;
                 }
-                if (phone.length < 6) {
+                if (localPhone.length < 6) {
                     showBoxError(errorBox, 'Please enter a valid phone number.');
                     return false;
                 }
@@ -140,9 +349,42 @@ document.addEventListener('DOMContentLoaded', () => {
                     showBoxError(errorBox, 'Please enter a valid email address.');
                     return false;
                 }
-            } else if (idx === 2) {
-                const pass = document.getElementById('signup-password')?.value || '';
-                const confirm = document.getElementById('signup-confirm')?.value || '';
+
+                if (nextBtn) nextBtn.textContent = 'Verifying...';
+                const [userOk, phoneOk, emailOk] = await Promise.all([
+                    (fieldState.username.checked && fieldState.username.value === username)
+                        ? Promise.resolve(fieldState.username.available)
+                        : checkAvailability('username', username, usernameHint, usernameInput),
+                    (fieldState.phone.checked && fieldState.phone.value === fullPhone)
+                        ? Promise.resolve(fieldState.phone.available)
+                        : checkAvailability('phone', fullPhone, phoneHint, phoneGroup),
+                    (fieldState.email.checked && fieldState.email.value === email)
+                        ? Promise.resolve(fieldState.email.available)
+                        : checkAvailability('email', email, emailHint, emailInput),
+                ]);
+
+                if (!userOk) {
+                    showBoxError(errorBox, fieldState.username.message || 'This username is already taken.');
+                    usernameInput?.focus();
+                    return false;
+                }
+                if (!phoneOk) {
+                    showBoxError(errorBox, fieldState.phone.message || 'This phone number is already registered.');
+                    phoneInput?.focus();
+                    return false;
+                }
+                if (!emailOk) {
+                    showBoxError(errorBox, fieldState.email.message || 'This email is already registered.');
+                    emailInput?.focus();
+                    return false;
+                }
+                return true;
+            }
+            if (idx === 2) {
+                const pass = passInput?.value || '';
+                const confirm = confirmInput?.value || '';
+                evaluatePassword();
+                evaluateConfirm();
                 if (pass.length < 8) {
                     showBoxError(errorBox, 'Password must be at least 8 characters long.');
                     return false;
@@ -151,6 +393,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     showBoxError(errorBox, 'Passwords do not match.');
                     return false;
                 }
+                const submitBtn = signupForm.querySelector('button[type="submit"]');
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Creating account...';
+                }
+                return true;
             }
             return true;
         });
