@@ -224,16 +224,47 @@ if (!function_exists('auth_log')) {
  * ============================================================ */
 if (!function_exists('auth_login_user')) {
     /** @return array{ok: bool, code: string, user: array<string, mixed>|null} */
-    function auth_login_user(string $identifier, string $password): array
+    function auth_login_user(string $identifier, string $password, int $ttlSeconds = 86400): array
     {
         if (!function_exists('dameos_auth_verify_login')) {
+            auth_log('login', 'error', 'auth_helper_missing', 'dameos_auth_verify_login is unavailable (central components not loaded).');
             return ['ok' => false, 'code' => 'service_unavailable', 'user' => null];
         }
         $res = dameos_auth_verify_login($identifier, $password);
         if ($res['ok'] && is_array($res['user']) && function_exists('dameos_auth_create_session')) {
-            dameos_auth_create_session($res['user']);
+            dameos_auth_create_session($res['user'], max(300, $ttlSeconds));
         }
         return $res;
+    }
+}
+
+if (!function_exists('auth_send_reset_otp')) {
+    /** @return array{ok: bool, code: string, message: string, cooldown: int, masked_target: string} */
+    function auth_send_reset_otp(string $identifier, string $channel = 'email'): array
+    {
+        if (!function_exists('dameos_auth_send_reset_otp')) {
+            auth_log('forgot-password', 'error', 'otp_helper_missing', 'dameos_auth_send_reset_otp is unavailable.');
+            return [
+                'ok'            => false,
+                'code'          => 'service_unavailable',
+                'message'       => auth_message('service_unavailable'),
+                'cooldown'      => 0,
+                'masked_target' => '',
+            ];
+        }
+        return dameos_auth_send_reset_otp($identifier, $channel);
+    }
+}
+
+if (!function_exists('auth_verify_reset_otp')) {
+    /** @return array{ok: bool, code: string, message: string} */
+    function auth_verify_reset_otp(string $identifier, string $otp): array
+    {
+        if (!function_exists('dameos_auth_verify_reset_otp')) {
+            auth_log('forgot-password', 'error', 'otp_helper_missing', 'dameos_auth_verify_reset_otp is unavailable.');
+            return ['ok' => false, 'code' => 'service_unavailable', 'message' => auth_message('service_unavailable')];
+        }
+        return dameos_auth_verify_reset_otp($identifier, $otp);
     }
 }
 

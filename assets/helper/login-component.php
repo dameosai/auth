@@ -15,10 +15,10 @@ if (!function_exists('auth_render_login_component')) {
     {
         $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 
-        $action      = $opts['action'] ?? 'login';
-        $forgotUrl   = $opts['forgot_url'] ?? 'forgot-password';
-        $signupUrl   = $opts['signup_url'] ?? 'signup';
-        $googleUrl   = $opts['google_url'] ?? 'social-login?provider=google';
+        $action      = $opts['action'] ?? '/login';
+        $forgotUrl   = $opts['forgot_url'] ?? '/forgot-password';
+        $signupUrl   = $opts['signup_url'] ?? '/signup';
+        $googleUrl   = $opts['google_url'] ?? '/social-login?provider=google';
         $title       = $opts['title'] ?? 'Welcome Back';
         $subtitle    = $opts['subtitle'] ?? 'Sign in to access your unified workspace';
         $submitLabel = $opts['submit_label'] ?? 'Sign In';

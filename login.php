@@ -58,6 +58,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
     if ($existingUid !== '' && $existingRole !== '') {
         unset($_SESSION['auth_pending_redirect']);
         $dest = auth_resolve_post_login_url($existingRole, $requestedRedirect);
+        auth_log('login', 'info', 'already_authenticated_redirect', 'Redirecting already-authenticated user.', [
+            'user_id' => $existingUid,
+            'role'    => strtolower($existingRole),
+            'dest'    => $dest,
+        ]);
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
         header('Location: ' . ($dest !== '' ? $dest : site_base_url()), true, 302);
         exit;
     }
@@ -67,18 +75,41 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $identifier = trim((string) ($_POST['email'] ?? ($_POST['identifier'] ?? '')));
     $password   = (string) ($_POST['password'] ?? '');
-    $res        = auth_login_user($identifier, $password);
+    $remember   = !empty($_POST['remember']);
+    $ttlSeconds = $remember ? 604800 : 86400;
+
+    auth_log('login', 'info', 'login_post_received', 'Login form POST received.', [
+        'has_identifier' => $identifier !== '',
+        'has_password'   => $password !== '',
+        'remember'       => $remember,
+    ]);
+
+    $res = auth_login_user($identifier, $password, $ttlSeconds);
 
     if ($res['ok'] && is_array($res['user'])) {
         $role = strtolower((string) ($res['user']['role'] ?? 'user'));
         unset($_SESSION['auth_pending_redirect']);
         $dest = auth_resolve_post_login_url($role, $requestedRedirect);
+        auth_log('login', 'info', 'login_redirecting', 'Post-login redirect issued.', [
+            'user_id' => (string) ($res['user']['id'] ?? ''),
+            'role'    => $role,
+            'dest'    => $dest,
+        ]);
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
         header('Location: ' . ($dest !== '' ? $dest : site_base_url()), true, 303);
         exit;
     }
 
-    auth_flash('error', auth_message($res['code']));
-    header('Location: login', true, 303);
+    auth_log('login', 'warning', 'login_rejected', 'Login rejected; flashing notice and redirecting to login.', [
+        'reason' => (string) ($res['code'] ?? 'invalid_credentials'),
+    ]);
+    auth_flash('error', auth_message((string) ($res['code'] ?? 'invalid_credentials')));
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
+    header('Location: /login', true, 303);
     exit;
 }
 

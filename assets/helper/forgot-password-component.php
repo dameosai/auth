@@ -17,8 +17,8 @@ if (!function_exists('auth_render_forgot_password_component')) {
     {
         $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 
-        $action   = $opts['action'] ?? 'forgot-password';
-        $loginUrl = $opts['login_url'] ?? 'login';
+        $action   = $opts['action'] ?? '/forgot-password';
+        $loginUrl = $opts['login_url'] ?? '/login';
         $logoUrl  = $opts['logo_url'] ?? auth_logo_url();
         $title    = $opts['title'] ?? 'Recover Password';
         $subtitle = $opts['subtitle'] ?? 'Verify your identity to reset your password';
@@ -43,7 +43,8 @@ if (!function_exists('auth_render_forgot_password_component')) {
                     </div>
 
                     <?php echo auth_render_flash_notice(); ?>
-                    <?php echo auth_render_js_notice('forgot-error'); ?>
+                    <?php echo auth_render_js_notice('forgot-error', 'error'); ?>
+                    <?php echo auth_render_js_notice('forgot-status', 'success'); ?>
 
                     <form id="forgot-form" class="auth-form" method="POST" action="<?php echo $esc($action); ?>" novalidate>
                         <!-- First Panel: Username or Email -->

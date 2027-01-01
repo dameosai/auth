@@ -42,27 +42,42 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             showBoxError(errorBox, '');
+            const submitBtn = loginForm.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Signing in...';
+            }
         });
     }
 
-    // Shared 3-bar wizard helper
-    const initStepWizard = (form, stepAttr, errorEl, validateFn) => {
+    // Shared 3-bar wizard helper (supports sync & async step validation)
+    const initStepWizard = (form, stepAttr, errorEl, validateFn, statusEl = null) => {
         const steps = Array.from(form.querySelectorAll(`[${stepAttr}]`));
         const bars = Array.from(document.querySelectorAll('[data-progress-bars] .auth-progress-bar'));
         const progressWrap = document.querySelector('[data-progress-bars]');
         let current = 0;
 
-        const showStep = (idx) => {
+        const showStep = (idx, keepStatus = false) => {
             current = Math.max(0, Math.min(steps.length - 1, idx));
             steps.forEach((step, i) => { step.hidden = i !== current; });
             bars.forEach((bar, i) => { bar.classList.toggle('is-active', i <= current); });
             if (progressWrap) progressWrap.setAttribute('aria-valuenow', String(current + 1));
             showBoxError(errorEl, '');
+            if (!keepStatus && statusEl) showBoxError(statusEl, '');
         };
 
         form.querySelectorAll('[data-step-next]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                if (validateFn(current)) showStep(current + 1);
+            btn.addEventListener('click', async () => {
+                if (btn.disabled) return;
+                const prevText = btn.textContent;
+                btn.disabled = true;
+                try {
+                    const ok = await validateFn(current, btn);
+                    if (ok) showStep(current + 1, current === 1);
+                } finally {
+                    btn.disabled = false;
+                    if (btn.textContent === 'Verifying...') btn.textContent = prevText;
+                }
             });
         });
 
@@ -70,8 +85,28 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.addEventListener('click', () => showStep(current - 1));
         });
 
+        let submitting = false;
         form.addEventListener('submit', (e) => {
-            if (!validateFn(current)) e.preventDefault();
+            if (submitting) return;
+            if (current < steps.length - 1) {
+                e.preventDefault();
+                steps[current]?.querySelector('[data-step-next]')?.click();
+                return;
+            }
+            const result = validateFn(current);
+            if (result === false) {
+                e.preventDefault();
+                return;
+            }
+            if (result && typeof result.then === 'function') {
+                e.preventDefault();
+                result.then((ok) => {
+                    if (ok) {
+                        submitting = true;
+                        form.submit();
+                    }
+                });
+            }
         });
 
         showStep(0);
@@ -222,16 +257,17 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 60-second send-code cooldown timer
+    // Real Email / WhatsApp OTP dispatch + 60-second cooldown timer
+    const forgotForm = document.getElementById('forgot-form');
     const sendCodeBtn = document.getElementById('forgot-send-code');
-    if (sendCodeBtn) {
-        let timerId = null;
-        sendCodeBtn.addEventListener('click', () => {
-            if (sendCodeBtn.disabled) return;
-            const channel = document.getElementById('forgot-channel')?.value || 'email';
-            if (channel === 'sms') return;
+    const forgotErrorBox = document.getElementById('forgot-error');
+    const forgotStatusBox = document.getElementById('forgot-status');
 
-            let remaining = parseInt(sendCodeBtn.getAttribute('data-cooldown-seconds') || '60', 10);
+    if (sendCodeBtn && forgotForm) {
+        let timerId = null;
+        const startCooldown = (seconds) => {
+            if (timerId) window.clearInterval(timerId);
+            let remaining = Math.max(1, parseInt(String(seconds || 60), 10));
             sendCodeBtn.disabled = true;
             sendCodeBtn.textContent = `Resend (${remaining}s)`;
 
@@ -246,39 +282,143 @@ document.addEventListener('DOMContentLoaded', () => {
                     sendCodeBtn.textContent = `Resend (${remaining}s)`;
                 }
             }, 1000);
+        };
+
+        sendCodeBtn.addEventListener('click', async () => {
+            if (sendCodeBtn.disabled) return;
+            const identifier = document.getElementById('forgot-identifier')?.value.trim() || '';
+            const channel = document.getElementById('forgot-channel')?.value || 'email';
+            if (channel === 'sms') return;
+            if (!identifier) {
+                showBoxError(forgotStatusBox, '');
+                showBoxError(forgotErrorBox, 'Please enter your username or email first.');
+                return;
+            }
+
+            showBoxError(forgotErrorBox, '');
+            showBoxError(forgotStatusBox, '');
+            sendCodeBtn.disabled = true;
+            sendCodeBtn.textContent = 'Sending...';
+
+            try {
+                const fd = new FormData();
+                fd.append('action', 'send_otp');
+                fd.append('identifier', identifier);
+                fd.append('channel', channel);
+
+                const endpoint = forgotForm.getAttribute('action') || '/forgot-password';
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    body: fd,
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    credentials: 'same-origin',
+                });
+
+                let data = null;
+                try { data = await res.json(); } catch (_) { data = null; }
+
+                if (res.ok && data && data.ok) {
+                    showBoxError(forgotErrorBox, '');
+                    showBoxError(forgotStatusBox, data.message || 'Verification code sent.');
+                    startCooldown(data.cooldown || parseInt(sendCodeBtn.getAttribute('data-cooldown-seconds') || '60', 10));
+                    document.getElementById('otp-digit-1')?.focus();
+                    return;
+                }
+
+                const errMsg = (data && data.message) ? data.message : 'Unable to send verification code. Please try again.';
+                showBoxError(forgotStatusBox, '');
+                showBoxError(forgotErrorBox, errMsg);
+                if (data && data.cooldown && Number(data.cooldown) > 0) {
+                    startCooldown(Number(data.cooldown));
+                } else {
+                    sendCodeBtn.disabled = false;
+                    sendCodeBtn.textContent = 'Send Code';
+                }
+            } catch (_) {
+                showBoxError(forgotStatusBox, '');
+                showBoxError(forgotErrorBox, 'Network error while sending code. Please check your connection and try again.');
+                sendCodeBtn.disabled = false;
+                sendCodeBtn.textContent = 'Send Code';
+            }
         });
     }
 
-    // Multi-step forgot-password validation
-    const forgotForm = document.getElementById('forgot-form');
+    // Multi-step forgot-password validation (with server-side OTP verification on Step 2)
     if (forgotForm) {
-        const errorBox = document.getElementById('forgot-error');
-        initStepWizard(forgotForm, 'data-forgot-step', errorBox, (idx) => {
+        initStepWizard(forgotForm, 'data-forgot-step', forgotErrorBox, async (idx, nextBtn) => {
             if (idx === 0) {
                 const id = document.getElementById('forgot-identifier')?.value.trim() || '';
                 if (!id) {
-                    showBoxError(errorBox, 'Please enter your username or email.');
+                    showBoxError(forgotErrorBox, 'Please enter your username or email.');
                     return false;
                 }
-            } else if (idx === 1) {
-                const otp = document.getElementById('forgot-otp-value')?.value.replace(/\D+/g, '') || '';
+                return true;
+            }
+            if (idx === 1) {
+                const id = document.getElementById('forgot-identifier')?.value.trim() || '';
+                const otpDigits = Array.from(forgotForm.querySelectorAll('[data-otp-digit]')).map((f) => f.value).join('');
+                const otpHidden = document.getElementById('forgot-otp-value');
+                if (otpHidden) otpHidden.value = otpDigits;
+                const otp = otpDigits.replace(/\D+/g, '');
                 if (otp.length !== 6) {
-                    showBoxError(errorBox, 'Please enter the complete 6-digit verification code.');
+                    showBoxError(forgotStatusBox, '');
+                    showBoxError(forgotErrorBox, 'Please enter the complete 6-digit verification code.');
                     return false;
                 }
-            } else if (idx === 2) {
-                const pass = document.getElementById('forgot-password')?.value || '';
-                const confirm = document.getElementById('forgot-confirm')?.value || '';
-                if (pass.length < 8) {
-                    showBoxError(errorBox, 'Password must be at least 8 characters long.');
+
+                if (nextBtn) nextBtn.textContent = 'Verifying...';
+                try {
+                    const fd = new FormData();
+                    fd.append('action', 'verify_otp');
+                    fd.append('identifier', id);
+                    fd.append('otp', otp);
+
+                    const endpoint = forgotForm.getAttribute('action') || '/forgot-password';
+                    const res = await fetch(endpoint, {
+                        method: 'POST',
+                        body: fd,
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        credentials: 'same-origin',
+                    });
+                    let data = null;
+                    try { data = await res.json(); } catch (_) { data = null; }
+
+                    if (res.ok && data && data.ok) {
+                        showBoxError(forgotErrorBox, '');
+                        showBoxError(forgotStatusBox, data.message || 'Verification code confirmed.');
+                        return true;
+                    }
+                    showBoxError(forgotStatusBox, '');
+                    showBoxError(forgotErrorBox, (data && data.message) ? data.message : 'The verification code is invalid or expired.');
                     return false;
-                }
-                if (pass !== confirm) {
-                    showBoxError(errorBox, 'Passwords do not match.');
+                } catch (_) {
+                    showBoxError(forgotStatusBox, '');
+                    showBoxError(forgotErrorBox, 'Network error while verifying code. Please try again.');
                     return false;
                 }
             }
+            if (idx === 2) {
+                const pass = document.getElementById('forgot-password')?.value || '';
+                const confirm = document.getElementById('forgot-confirm')?.value || '';
+                if (pass.length < 8) {
+                    showBoxError(forgotStatusBox, '');
+                    showBoxError(forgotErrorBox, 'Password must be at least 8 characters long.');
+                    return false;
+                }
+                if (pass !== confirm) {
+                    showBoxError(forgotStatusBox, '');
+                    showBoxError(forgotErrorBox, 'Passwords do not match.');
+                    return false;
+                }
+                return true;
+            }
             return true;
-        });
+        }, forgotStatusBox);
     }
 });
