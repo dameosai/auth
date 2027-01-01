@@ -15,11 +15,12 @@ if (!function_exists('auth_render_activate_component')) {
     {
         $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
 
-        $state    = strtolower(trim($opts['state'] ?? 'confirm'));
-        $loginUrl = $opts['login_url'] ?? 'login';
-        $signupUrl = $opts['signup_url'] ?? 'signup';
-        $logoUrl  = $opts['logo_url'] ?? auth_logo_url();
-        $action   = $opts['action'] ?? 'activate';
+        $state     = strtolower(trim($opts['state'] ?? 'confirm'));
+        $token     = trim((string) ($opts['token'] ?? ($_GET['token'] ?? '')));
+        $loginUrl  = $opts['login_url'] ?? '/login';
+        $signupUrl = $opts['signup_url'] ?? '/signup';
+        $logoUrl   = $opts['logo_url'] ?? auth_logo_url();
+        $action    = $opts['action'] ?? '/activate';
 
         $views = [
             'confirm' => [
@@ -64,6 +65,7 @@ if (!function_exists('auth_render_activate_component')) {
 
                     <?php if ($state === 'confirm'): ?>
                         <form method="POST" action="<?php echo $esc($action); ?>" class="auth-form">
+                            <input type="hidden" name="token" value="<?php echo $esc($token); ?>" />
                             <button type="submit" class="auth-btn-primary">Activate Account</button>
                             <a href="<?php echo $esc($loginUrl); ?>" class="auth-btn-google">Back to Sign In</a>
                         </form>

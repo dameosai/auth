@@ -9,15 +9,25 @@ require_once __DIR__ . '/assets/php/helper.php';
 
 // Handle account activation POST via centralized auth_activate_account() + PRG redirect
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-    $token = (string) ($_POST['token'] ?? ($_GET['token'] ?? ''));
+    $token = trim((string) ($_POST['token'] ?? ($_GET['token'] ?? '')));
     $res   = auth_activate_account($token);
     auth_flash($res['state'] === 'active' ? 'success' : 'error', auth_message($res['code']));
-    header('Location: activate?state=' . urlencode($res['state']), true, 303);
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
+    header('Location: /activate?state=' . urlencode($res['state']), true, 303);
     exit;
 }
 
-$rawState = strtolower(trim((string) ($_GET['state'] ?? 'confirm')));
-$state    = in_array($rawState, ['confirm', 'active', 'expired'], true) ? $rawState : 'confirm';
+$token    = trim((string) ($_GET['token'] ?? ''));
+$rawState = strtolower(trim((string) ($_GET['state'] ?? '')));
+if (in_array($rawState, ['confirm', 'active', 'expired'], true)) {
+    $state = $rawState;
+} elseif ($token !== '') {
+    $state = auth_inspect_activation_token($token);
+} else {
+    $state = 'expired';
+}
 
 $auth_meta = [
     'title'       => 'Activate Account - Dameosai',
@@ -38,6 +48,6 @@ require __DIR__ . '/assets/php/header.php';
         'heading'  => 'Account Activation',
         'subtitle' => 'Confirming your email keeps your Dameosai account and every connected workspace secure.',
     ]); ?>
-    <?php echo auth_render_activate_component(['state' => $state]); ?>
+    <?php echo auth_render_activate_component(['state' => $state, 'token' => $token]); ?>
 </main>
 <?php require __DIR__ . '/assets/php/footer.php'; ?>

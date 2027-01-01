@@ -301,6 +301,15 @@ if (!function_exists('auth_activate_account')) {
     }
 }
 
+if (!function_exists('auth_inspect_activation_token')) {
+    function auth_inspect_activation_token(string $token): string
+    {
+        return function_exists('dameos_auth_inspect_activation_token')
+            ? dameos_auth_inspect_activation_token($token)
+            : 'expired';
+    }
+}
+
 if (!function_exists('auth_message')) {
     function auth_message(string $key, string $fallback = ''): string
     {

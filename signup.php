@@ -19,7 +19,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     ]);
 
     auth_flash($res['ok'] ? 'success' : 'error', auth_message($res['code']));
-    header('Location: ' . ($res['ok'] ? 'login' : 'signup'), true, 303);
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
+    header('Location: ' . ($res['ok'] ? '/login' : '/signup'), true, 303);
     exit;
 }
 
