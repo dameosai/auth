@@ -6,7 +6,12 @@ declare(strict_types=1);
  * ============================================================ */
 require_once __DIR__ . '/assets/php/helper.php';
 
-// Handle logout cleanly (revoke DB session + clear cookie + PRG redirect)
+$requestedRedirect = trim((string) ($_POST['redirect'] ?? ($_GET['redirect'] ?? ($_SESSION['auth_pending_redirect'] ?? ''))));
+if (!empty($_GET['redirect']) && is_string($_GET['redirect'])) {
+    $_SESSION['auth_pending_redirect'] = trim($_GET['redirect']);
+}
+
+// Handle logout cleanly (revoke DB session + clear cross-subdomain cookies + PRG redirect)
 if (isset($_GET['logout']) && $_GET['logout'] === '1') {
     $uid = (string) ($_SESSION['auth_user_id'] ?? ($_SESSION['user_id'] ?? ''));
     if ($uid !== '' && function_exists('auth_db')) {
@@ -45,6 +50,18 @@ if (isset($_GET['logout']) && $_GET['logout'] === '1') {
     exit;
 }
 
+// If already signed in on GET, redirect immediately by role (user -> SITE_URL, admin -> all/ADMIN_SITE_URL)
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+    $existingUid  = (string) ($_SESSION['auth_user_id'] ?? ($_SESSION['user_id'] ?? ''));
+    $existingRole = (string) ($_SESSION['auth_user_role'] ?? ($_SESSION['user_role'] ?? ''));
+    if ($existingUid !== '' && $existingRole !== '') {
+        unset($_SESSION['auth_pending_redirect']);
+        $dest = auth_resolve_post_login_url($existingRole, $requestedRedirect);
+        header('Location: ' . ($dest !== '' ? $dest : site_base_url()), true, 302);
+        exit;
+    }
+}
+
 // Handle login POST via centralized auth_login_user() + RBAC PRG redirect
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $identifier = trim((string) ($_POST['email'] ?? ($_POST['identifier'] ?? '')));
@@ -53,10 +70,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
     if ($res['ok'] && is_array($res['user'])) {
         $role = strtolower((string) ($res['user']['role'] ?? 'user'));
-        $dest = function_exists('dameos_rbac_redirect_url_for_role')
-            ? dameos_rbac_redirect_url_for_role($role)
-            : ($role === 'admin' ? admin_dashboard_url() : site_base_url());
-        header('Location: ' . ($dest !== '' ? $dest : 'login'), true, 303);
+        unset($_SESSION['auth_pending_redirect']);
+        $dest = auth_resolve_post_login_url($role, $requestedRedirect);
+        header('Location: ' . ($dest !== '' ? $dest : site_base_url()), true, 303);
         exit;
     }
 

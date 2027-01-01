@@ -58,7 +58,75 @@ if (!function_exists('admin_dashboard_url')) {
     function admin_dashboard_url(): string
     {
         $adminBase = function_exists('dameos_env') ? rtrim(trim((string) (dameos_env('ADMIN_SITE_URL', '') ?? '')), '/') : '';
-        return $adminBase !== '' ? $adminBase . '/dashboard' : site_base_url('admin/dashboard');
+        return $adminBase !== '' ? $adminBase . '/index' : site_base_url();
+    }
+}
+
+if (!function_exists('auth_resolve_post_login_url')) {
+    /**
+     * Authoritative RBAC-aware post-login redirect resolver:
+     *   - user        -> always SITE_URL (from .env), or safe dameosai.com/policies path
+     *   - admin/super -> full access to ALL *.dameosai.com portals (honors ?redirect=, else ADMIN_SITE_URL/index)
+     *   - custom role -> checks role_portal_permissions configured in Admin Panel
+     */
+    function auth_resolve_post_login_url(string $role, string $requestedRedirect = ''): string
+    {
+        $r        = strtolower(trim($role));
+        $siteUrl  = site_base_url();
+        $siteUrl  = $siteUrl !== '' ? rtrim($siteUrl, '/') . '/' : '/';
+        $req      = trim($requestedRedirect);
+
+        if ($req !== '' && filter_var($req, FILTER_VALIDATE_URL)) {
+            $parts  = parse_url($req);
+            $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+            $host   = strtolower((string) ($parts['host'] ?? ''));
+            $isOwnDomain = ($scheme === 'https' || $scheme === 'http')
+                && ($host === 'dameosai.com' || str_ends_with($host, '.dameosai.com'));
+
+            if ($isOwnDomain) {
+                $portalByHost = match ($host) {
+                    'admin.dameosai.com'    => 'central',
+                    'lms.dameosai.com'      => 'lms',
+                    'hrms.dameosai.com'     => 'hrms',
+                    'pms.dameosai.com'      => 'pms',
+                    'support.dameosai.com'  => 'support',
+                    'policies.dameosai.com' => 'policies',
+                    'auth.dameosai.com'     => '',
+                    default                 => 'dameosai',
+                };
+
+                if ($portalByHost !== '') {
+                    if ($r === 'admin' || $r === 'super-admin') {
+                        return $req;
+                    }
+                    if ($r === 'user') {
+                        if ($portalByHost === 'dameosai' || $portalByHost === 'policies') {
+                            return $req;
+                        }
+                    } elseif (
+                        $portalByHost === 'dameosai'
+                        || $portalByHost === 'policies'
+                        || (function_exists('dameos_rbac_can_access_portal') && dameos_rbac_can_access_portal($r, $portalByHost))
+                    ) {
+                        return $req;
+                    }
+                }
+            }
+        }
+
+        if ($r === 'user') {
+            return $siteUrl;
+        }
+        if ($r === 'admin' || $r === 'super-admin') {
+            return admin_dashboard_url();
+        }
+        if (function_exists('dameos_rbac_redirect_url_for_role')) {
+            $rbacDest = dameos_rbac_redirect_url_for_role($r);
+            if ($rbacDest !== '') {
+                return $rbacDest;
+            }
+        }
+        return $siteUrl;
     }
 }
 

@@ -107,6 +107,71 @@ dameos_oauth_log('info', 'callback_succeeded', 'Social OAuth callback verified a
 ]);
 
 auth_log('social-callback', 'info', 'callback_ok', 'Social OAuth callback verified.', ['provider' => $profile['provider'], 'flow' => $action]);
+
+// Sign in or register the verified OAuth user in auth_db() and redirect by RBAC role
+$oauthEmail = strtolower(trim((string) ($profile['email'] ?? '')));
+if ($oauthEmail !== '' && filter_var($oauthEmail, FILTER_VALIDATE_EMAIL) && function_exists('auth_db')) {
+    try {
+        $conn = auth_db();
+        $stmt = $conn->prepare('SELECT * FROM users WHERE email = ? LIMIT 1');
+        $stmt->execute([$oauthEmail]);
+        $userRow = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!is_array($userRow)) {
+            $newId    = 'dai' . substr(bin2hex(random_bytes(4)), 0, 6);
+            $fullName = trim((string) ($profile['name'] ?? '')) ?: explode('@', $oauthEmail)[0];
+            $parts    = preg_split('/\s+/', $fullName, 2) ?: [$fullName];
+            $uname    = preg_replace('/[^a-zA-Z0-9_]/', '', (string) ($profile['username'] ?: $parts[0])) ?: $newId;
+            $randHash = function_exists('dameos_hash_password')
+                ? dameos_hash_password(bin2hex(random_bytes(16)))
+                : password_hash(bin2hex(random_bytes(16)), PASSWORD_ARGON2ID);
+            $conn->prepare(
+                'INSERT INTO users (id, first_name, last_name, name, username, email, password, role, oauth_provider, oauth_uid, status, profile_image)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            )->execute([
+                $newId,
+                $parts[0] ?? $fullName,
+                $parts[1] ?? null,
+                $fullName,
+                $uname,
+                $oauthEmail,
+                $randHash,
+                'user',
+                $profile['provider'],
+                (string) ($profile['provider_id'] ?? ''),
+                'active',
+                $profile['avatar'] !== '' ? $profile['avatar'] : null,
+            ]);
+            $stmt->execute([$oauthEmail]);
+            $userRow = $stmt->fetch(PDO::FETCH_ASSOC);
+        }
+
+        if (is_array($userRow)) {
+            $status = strtolower(trim((string) ($userRow['status'] ?? 'active')));
+            if ($status === 'suspended' || $status === 'banned') {
+                auth_flash('error', auth_message('account_suspended'));
+                header('Location: ' . $returnTo, true, 302);
+                exit;
+            }
+            if (function_exists('dameos_auth_create_session')) {
+                dameos_auth_create_session($userRow);
+            } else {
+                $_SESSION['auth_user_id']   = (string) $userRow['id'];
+                $_SESSION['user_id']        = (string) $userRow['id'];
+                $_SESSION['auth_user_role'] = (string) ($userRow['role'] ?? 'user');
+                $_SESSION['user_role']      = (string) ($userRow['role'] ?? 'user');
+            }
+            $pendingRedirect = (string) ($_SESSION['auth_pending_redirect'] ?? '');
+            unset($_SESSION['auth_pending_redirect']);
+            $dest = auth_resolve_post_login_url((string) ($userRow['role'] ?? 'user'), $pendingRedirect);
+            header('Location: ' . ($dest !== '' ? $dest : site_base_url()), true, 302);
+            exit;
+        }
+    } catch (Throwable $e) {
+        auth_log('social-callback', 'error', 'oauth_session_failed', 'OAuth DB session sync failed.', ['error' => $e->getMessage()]);
+    }
+}
+
 auth_flash('success', auth_message('oauth_ok'));
 header('Location: ' . $returnTo, true, 302);
 exit;
